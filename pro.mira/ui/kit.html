@@ -1,0 +1,2598 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dev Kit</title>
+<style>
+  /* Mira passes its theme as CSS variables; the fallbacks below only apply outside Mira. */
+  :root {
+    color-scheme: light dark;
+    --k-bg: var(--background, #ffffff);
+    --k-fg: var(--foreground, #18181b);
+    --k-card: var(--card, #fafafa);
+    --k-muted: var(--muted, #f4f4f5);
+    --k-mfg: var(--muted-foreground, #71717a);
+    --k-border: var(--border, #e4e4e7);
+    --k-input: var(--input, var(--k-border));
+    --k-primary: var(--primary, #4f46e5);
+    --k-pfg: var(--primary-foreground, #ffffff);
+    --k-danger: var(--destructive, #dc2626);
+    --k-ok: #059669;
+    --k-warn: #d97706;
+    --k-ring: color-mix(in srgb, var(--k-primary) 45%, transparent);
+    --k-hover: color-mix(in srgb, var(--k-fg) 6%, transparent);
+    --k-mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --k-bg: var(--background, #111113);
+      --k-fg: var(--foreground, #ededef);
+      --k-card: var(--card, #18181b);
+      --k-muted: var(--muted, #232326);
+      --k-mfg: var(--muted-foreground, #a1a1aa);
+      --k-border: var(--border, #2e2e33);
+      --k-primary: var(--primary, #818cf8);
+      --k-pfg: var(--primary-foreground, #111113);
+      --k-danger: var(--destructive, #f87171);
+      --k-ok: #34d399;
+      --k-warn: #fbbf24;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--k-bg); color: var(--k-fg);
+    font: 13px/1.5 var(--font-sans, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif);
+    -webkit-font-smoothing: antialiased;
+  }
+  #app { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+  [hidden] { display: none !important; }
+
+  /* ---------- header & tabs ---------- */
+  .topbar {
+    display: flex; align-items: flex-end; gap: 12px;
+    padding: 8px 14px 0; border-bottom: 1px solid var(--k-border);
+  }
+  .titlebox { display: flex; align-items: center; gap: 7px; min-width: 0; padding-bottom: 9px; flex: none; }
+  .logo {
+    width: 20px; height: 20px; border-radius: 6px; flex: none;
+    display: grid; place-items: center; font: 700 10.5px/1 var(--k-mono);
+    background: color-mix(in srgb, var(--k-primary) 16%, transparent); color: var(--k-primary);
+  }
+  .ptitle { font-weight: 600; font-size: 13.5px; white-space: nowrap; }
+  .tabs { display: flex; gap: 2px; margin-left: auto; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    appearance: none; border: 0; background: transparent; color: var(--k-mfg);
+    font: inherit; font-size: 13px; padding: 7px 11px 9px; cursor: pointer; white-space: nowrap;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; border-radius: 6px 6px 0 0;
+    transition: color .12s, background-color .12s, border-color .12s;
+  }
+  .tab:hover { color: var(--k-fg); background: var(--k-hover); }
+  .tab.active { color: var(--k-fg); border-bottom-color: var(--k-primary); font-weight: 600; }
+  .tab:focus-visible, .btn:focus-visible, .chip:focus-visible, .seg button:focus-visible, .rval:focus-visible, .flag:focus-visible {
+    outline: 2px solid var(--k-ring); outline-offset: 1px;
+  }
+
+  main { flex: 1; min-height: 0; display: flex; }
+  .pane { flex: 1; min-height: 0; min-width: 0; overflow: auto; }
+  .stack { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 28px; max-width: 1100px; margin: 0 auto; }
+
+  /* ---------- controls ---------- */
+  .btn {
+    appearance: none; font: inherit; font-size: 12.5px; line-height: 1; cursor: pointer;
+    padding: 7px 11px; border-radius: 7px; border: 1px solid var(--k-border);
+    background: var(--k-card); color: var(--k-fg); white-space: nowrap;
+    transition: background-color .12s, border-color .12s, opacity .12s;
+  }
+  .btn:hover { background: var(--k-muted); border-color: color-mix(in srgb, var(--k-mfg) 55%, transparent); }
+  .btn:active { transform: translateY(.5px); }
+  .btn.small { padding: 5px 9px; font-size: 12px; }
+  .btn.ghost { background: transparent; border-color: transparent; color: var(--k-mfg); }
+  .btn.ghost:hover { background: var(--k-hover); color: var(--k-fg); }
+  .btn.primary { background: var(--k-primary); border-color: var(--k-primary); color: var(--k-pfg); }
+  .btn.primary:hover { background: color-mix(in srgb, var(--k-primary) 88%, var(--k-fg)); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .chip {
+    appearance: none; font: inherit; font-size: 12px; padding: 4px 11px; border-radius: 99px; cursor: pointer;
+    border: 1px solid var(--k-border); background: transparent; color: var(--k-mfg);
+    transition: background-color .12s, color .12s, border-color .12s;
+  }
+  .chip:hover { color: var(--k-fg); background: var(--k-hover); }
+  .chip.active { background: var(--k-primary); border-color: var(--k-primary); color: var(--k-pfg); }
+  .seg { display: inline-flex; border: 1px solid var(--k-border); border-radius: 7px; overflow: hidden; flex: none; }
+  .seg button {
+    appearance: none; border: 0; background: transparent; color: var(--k-mfg); font: inherit; font-size: 12px;
+    padding: 5px 9px; cursor: pointer; border-right: 1px solid var(--k-border);
+  }
+  .seg button:last-child { border-right: 0; }
+  .seg button:hover { color: var(--k-fg); background: var(--k-hover); }
+  .seg button.active { background: color-mix(in srgb, var(--k-primary) 14%, transparent); color: var(--k-fg); font-weight: 600; }
+  label.check { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--k-mfg); cursor: pointer; user-select: none; white-space: nowrap; }
+  label.check input { accent-color: var(--k-primary); margin: 0; }
+  select.sel {
+    font: inherit; font-size: 12px; padding: 4px 6px; border-radius: 7px; border: 1px solid var(--k-border);
+    background: var(--k-bg); color: var(--k-fg); cursor: pointer;
+  }
+
+  .bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .bar .spacer { flex: 1; }
+  .info { color: var(--k-mfg); font-size: 12px; }
+  .info.ok { color: var(--k-ok); }
+  .info.bad { color: var(--k-danger); }
+  kbd { font: 11px var(--k-mono); padding: 0 4px; border: 1px solid var(--k-border); border-bottom-width: 2px; border-radius: 4px; color: var(--k-mfg); }
+
+  textarea.code, .code-input, .codeblock, input.code-input { font-family: var(--k-mono); font-size: 12.5px; line-height: 1.55; }
+  textarea.code {
+    width: 100%; min-height: 140px; resize: vertical; padding: 8px 10px; border-radius: 8px;
+    border: 1px solid var(--k-input); background: var(--k-bg); color: var(--k-fg); tab-size: 2;
+  }
+  textarea.code.small { min-height: 80px; }
+  textarea.code.tiny { min-height: 54px; }
+  .code-input {
+    min-width: 0; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--k-input);
+    background: var(--k-bg); color: var(--k-fg); width: 100%;
+  }
+  .bar .code-input { flex: 1 1 160px; width: auto; }
+  textarea.code:focus, .code-input:focus, input[type="datetime-local"]:focus, select.sel:focus {
+    outline: 2px solid var(--k-ring); outline-offset: -1px; border-color: transparent;
+  }
+  ::placeholder { color: color-mix(in srgb, var(--k-mfg) 75%, transparent); }
+
+  .card {
+    border: 1px solid var(--k-border); border-radius: 10px; padding: 10px 12px 12px;
+    display: flex; flex-direction: column; gap: 8px; background: var(--k-bg); min-width: 0;
+  }
+  .card-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 24px; }
+  .card-t { font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--k-fg); }
+  .card-s { font-size: 11.5px; color: var(--k-mfg); }
+  .collabel { font-size: 11.5px; color: var(--k-mfg); }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; align-items: start; }
+
+  .empty {
+    border: 1px dashed var(--k-border); border-radius: 8px; padding: 14px 12px; text-align: center;
+    color: var(--k-mfg); font-size: 12px; line-height: 1.6;
+  }
+  .errbox, .warnbox {
+    border-radius: 8px; padding: 7px 10px; font-size: 12.5px; white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .errbox { border: 1px solid color-mix(in srgb, var(--k-danger) 40%, transparent); background: color-mix(in srgb, var(--k-danger) 8%, transparent); color: var(--k-danger); }
+  .errbox .errline { display: block; margin-top: 4px; font-family: var(--k-mono); font-size: 12px; color: var(--k-fg); white-space: pre; overflow-x: auto; }
+  .errbox .caret { color: var(--k-danger); font-weight: 700; }
+  .warnbox { border: 1px solid color-mix(in srgb, var(--k-warn) 40%, transparent); background: color-mix(in srgb, var(--k-warn) 9%, transparent); color: var(--k-fg); }
+
+  .codeblock {
+    margin: 0; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--k-border);
+    background: var(--k-card); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 360px; overflow: auto;
+  }
+  .codeblock.tall { max-height: 60vh; }
+  .outhead { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  /* JSON diff */
+  .dsummary { font-size: 12.5px; }
+  ul.dlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border: 1px solid var(--k-border); border-radius: 8px; overflow: hidden; }
+  ul.dlist:empty { display: none; }
+  li.drow { display: flex; gap: 8px; align-items: baseline; padding: 4px 8px; border-bottom: 1px solid var(--k-border); font: 12px/1.5 var(--k-mono); }
+  li.drow:last-child { border-bottom: 0; }
+  li.drow .dsym { flex: none; width: 12px; font-weight: 700; }
+  li.drow .dpath { flex: 0 1 auto; word-break: break-all; }
+  li.drow .dval { flex: 1 1 120px; color: var(--k-mfg); word-break: break-all; }
+  li.drow.add { background: color-mix(in srgb, var(--k-ok) 8%, transparent); }
+  li.drow.add .dsym { color: var(--k-ok); }
+  li.drow.remove { background: color-mix(in srgb, var(--k-danger) 8%, transparent); }
+  li.drow.remove .dsym { color: var(--k-danger); }
+  li.drow.change { background: color-mix(in srgb, var(--k-warn) 9%, transparent); }
+  li.drow.change .dsym { color: var(--k-warn); }
+
+  /* regex */
+  .rebar { display: flex; align-items: center; gap: 4px; border: 1px solid var(--k-input); border-radius: 8px; padding: 0 8px; background: var(--k-bg); }
+  .rebar:focus-within { outline: 2px solid var(--k-ring); outline-offset: -1px; border-color: transparent; }
+  .rebar input { border: 0; outline: 0 !important; background: transparent; color: var(--k-fg); font: 13px/1.5 var(--k-mono); padding: 7px 0; min-width: 0; }
+  .rebar #re-pattern { flex: 1 1 auto; }
+  .rebar #re-flags { flex: 0 0 64px; width: 64px; }
+  .rebar .slash { color: var(--k-mfg); font: 15px var(--k-mono); }
+  .flags { display: flex; gap: 4px; flex-wrap: wrap; }
+  .flag {
+    appearance: none; font: 12px var(--k-mono); padding: 2px 7px; border-radius: 6px; cursor: pointer;
+    border: 1px solid var(--k-border); background: transparent; color: var(--k-mfg);
+  }
+  .flag:hover { color: var(--k-fg); background: var(--k-hover); }
+  .flag.on { background: color-mix(in srgb, var(--k-primary) 16%, transparent); border-color: color-mix(in srgb, var(--k-primary) 50%, transparent); color: var(--k-fg); }
+  .preview { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .preview mark { background: color-mix(in srgb, var(--k-primary) 28%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--k-primary) 70%, transparent); }
+  .preview mark.alt { background: color-mix(in srgb, var(--k-warn) 30%, transparent); box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--k-warn) 70%, transparent); }
+  .preview .zw { display: inline-block; width: 0; border-left: 2px solid var(--k-primary); height: 1.1em; vertical-align: text-bottom; margin: 0 -1px; }
+  ul.matchlist { list-style: none; margin: 0; padding: 0; max-height: 240px; overflow: auto; border: 1px solid var(--k-border); border-radius: 8px; }
+  ul.matchlist:empty { display: none; }
+  ul.matchlist li { padding: 4px 8px; border-bottom: 1px solid var(--k-border); font: 12px/1.5 var(--k-mono); overflow-wrap: anywhere; }
+  ul.matchlist li:last-child { border-bottom: 0; }
+  .m-index { color: var(--k-mfg); margin-right: 6px; }
+  .m-group { color: var(--k-mfg); margin-left: 10px; }
+  .m-group b { font-weight: 600; color: var(--k-primary); }
+
+  /* key/value rows */
+  .nowrow { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .nowbox { display: flex; flex-direction: column; cursor: pointer; border-radius: 6px; padding: 2px 4px; margin: -2px -4px; }
+  .nowbox:hover { background: var(--k-hover); }
+  .nowv { font: 600 17px/1.3 var(--k-mono); font-variant-numeric: tabular-nums; }
+  .nowl { font-size: 11px; color: var(--k-mfg); }
+  .rows { display: flex; flex-direction: column; }
+  .rows:empty { display: none; }
+  .rrow { display: flex; gap: 10px; align-items: baseline; padding: 4px 0; border-bottom: 1px dashed var(--k-border); font-size: 12.5px; min-width: 0; }
+  .rrow:last-child { border-bottom: 0; }
+  .rl { flex: 0 0 104px; color: var(--k-mfg); font-size: 12px; overflow-wrap: anywhere; }
+  .rval {
+    flex: 1 1 auto; min-width: 0; font: 12px/1.5 var(--k-mono); word-break: break-all; white-space: pre-wrap; cursor: pointer;
+    border-radius: 4px; padding: 0 3px; margin: 0 -3px;
+  }
+  .rval:hover { color: var(--k-primary); background: var(--k-hover); }
+  .rval.plain { cursor: default; }
+  .rval.plain:hover { color: inherit; background: transparent; }
+  .rnote { flex: none; font-size: 11.5px; color: var(--k-mfg); }
+  .rnote.warn { color: var(--k-warn); }
+  .rnote.bad { color: var(--k-danger); }
+  .rnote.ok { color: var(--k-ok); }
+  input[type="datetime-local"] {
+    font: inherit; font-size: 12.5px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--k-input);
+    background: var(--k-bg); color: var(--k-fg);
+  }
+  table.kv { border-collapse: collapse; width: 100%; font: 12px/1.5 var(--k-mono); }
+  table.kv th, table.kv td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--k-border); vertical-align: top; word-break: break-all; }
+  table.kv th { font: 600 11.5px var(--font-sans, system-ui, sans-serif); color: var(--k-mfg); }
+  table.kv td.k { width: 34%; color: var(--k-primary); }
+  table.kv tr:last-child td { border-bottom: 0; }
+  .tablewrap { border: 1px solid var(--k-border); border-radius: 8px; overflow: auto; max-height: 320px; }
+  .uuidlist { font: 13px/1.7 var(--k-mono); }
+
+  @media (max-width: 520px) {
+    .topbar { padding: 6px 10px 0; gap: 8px; }
+    .titlebox { display: none; }
+    .tabs { margin-left: 0; }
+    .tab { padding: 7px 8px 9px; font-size: 12.5px; }
+    .stack { padding: 10px 10px 24px; gap: 8px; }
+    .card { padding: 9px 10px 10px; }
+    .rl { flex-basis: 78px; }
+    .rrow { flex-wrap: wrap; gap: 2px 8px; }
+    .rnote { flex-basis: 100%; padding-left: 86px; }
+    .grid2 { grid-template-columns: 1fr; }
+    .nowrow { gap: 12px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="titlebox"><span class="logo" aria-hidden="true">{ }</span><span class="ptitle" id="ptitle"></span></div>
+    <nav class="tabs" role="tablist" id="tabs">
+      <button class="tab" id="tb-json" data-t="json" role="tab">JSON</button>
+      <button class="tab" id="tb-re" data-t="re" role="tab"></button>
+      <button class="tab" id="tb-ts" data-t="ts" role="tab"></button>
+      <button class="tab" id="tb-code" data-t="code" role="tab"></button>
+      <button class="tab" id="tb-text" data-t="text" role="tab"></button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ================= JSON ================= -->
+    <section id="pane-json" class="pane" role="tabpanel">
+      <div class="stack">
+        <div class="bar">
+          <button class="chip active" id="jm-format" data-m="format"></button>
+          <button class="chip" id="jm-diff" data-m="diff"></button>
+        </div>
+
+        <div id="json-format-view" class="card">
+          <textarea id="json-in" class="code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+          <div class="bar">
+            <button class="btn primary" id="j-fmt"></button>
+            <button class="btn" id="j-min"></button>
+            <button class="btn" id="j-sort"></button>
+            <div class="seg" id="j-indent" title="">
+              <button data-v="2">2</button><button data-v="4">4</button><button data-v="tab">Tab</button>
+            </div>
+            <button class="btn ghost small" id="j-clear"></button>
+            <span class="spacer"></span>
+            <span class="info" id="j-status"></span>
+          </div>
+          <div id="j-err" class="errbox" hidden></div>
+          <div id="j-warn" class="warnbox" hidden></div>
+          <div id="j-empty" class="empty"></div>
+          <div id="j-outbox" hidden>
+            <div class="outhead" style="margin-bottom:6px">
+              <span class="info" id="j-summary"></span>
+              <button class="btn small" id="j-inner" hidden></button>
+              <span class="spacer" style="flex:1"></span>
+              <button class="btn small" id="j-use"></button>
+              <button class="btn small" id="j-copy"></button>
+              <button class="btn small" id="j-send"></button>
+            </div>
+            <pre id="j-out" class="codeblock tall"></pre>
+          </div>
+        </div>
+
+        <div id="json-diff-view" class="card" hidden>
+          <div class="grid2">
+            <div style="display:flex;flex-direction:column;gap:4px;min-width:0">
+              <div class="collabel" id="lbl-diff-a"></div>
+              <textarea id="diff-a" class="code small" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px;min-width:0">
+              <div class="collabel" id="lbl-diff-b"></div>
+              <textarea id="diff-b" class="code small" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+            </div>
+          </div>
+          <div class="bar">
+            <button class="btn primary" id="d-run"></button>
+            <button class="btn" id="d-swap"></button>
+            <button class="btn ghost small" id="d-clear"></button>
+            <span class="spacer"></span>
+            <button class="btn small" id="d-copy" hidden></button>
+            <button class="btn small" id="d-send" hidden></button>
+          </div>
+          <div id="d-err" class="errbox" hidden></div>
+          <div id="d-empty" class="empty"></div>
+          <div id="d-summary" class="dsummary" hidden></div>
+          <ul id="d-list" class="dlist"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Regex ================= -->
+    <section id="pane-re" class="pane" role="tabpanel" hidden>
+      <div class="stack">
+        <div class="card">
+          <div class="rebar">
+            <span class="slash">/</span>
+            <input id="re-pattern" type="text" spellcheck="false" autocomplete="off" autocapitalize="off">
+            <span class="slash">/</span>
+            <input id="re-flags" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" value="g" aria-label="flags">
+          </div>
+          <div class="bar">
+            <div class="flags" id="re-flagbtns"></div>
+            <span class="spacer"></span>
+            <select class="sel" id="re-preset"></select>
+          </div>
+          <div id="re-err" class="errbox" hidden></div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><span class="card-t" id="re-lbl-text"></span><span class="spacer" style="flex:1"></span><span class="info" id="re-count"></span></div>
+          <textarea id="re-text" class="code small" spellcheck="false"></textarea>
+          <div id="re-empty" class="empty"></div>
+          <div id="re-preview" class="preview codeblock" hidden></div>
+          <ul id="re-matches" class="matchlist"></ul>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><span class="card-t" id="re-lbl-repl"></span><span class="card-s" id="re-repl-note"></span></div>
+          <input id="re-repl" class="code-input" type="text" spellcheck="false" autocomplete="off" autocapitalize="off">
+          <div class="outhead" id="re-repl-head" hidden>
+            <span class="info" id="re-repl-info"></span>
+            <span class="spacer" style="flex:1"></span>
+            <button class="btn small" id="re-repl-copy"></button>
+          </div>
+          <pre id="re-repl-out" class="codeblock" hidden></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Timestamp ================= -->
+    <section id="pane-ts" class="pane" role="tabpanel" hidden>
+      <div class="stack">
+        <div class="card">
+          <div class="card-h"><span class="card-t" id="ts-lbl-now"></span><span class="card-s" id="ts-tz"></span></div>
+          <div class="nowrow">
+            <div class="nowbox" id="ts-now-sbox" tabindex="0"><div class="nowv" id="ts-now-s"></div><div class="nowl" id="ts-now-sl"></div></div>
+            <div class="nowbox" id="ts-now-msbox" tabindex="0"><div class="nowv" id="ts-now-ms"></div><div class="nowl" id="ts-now-msl"></div></div>
+            <div class="nowbox" id="ts-now-isobox" tabindex="0"><div class="nowv" id="ts-now-date" style="font-size:13px;font-weight:500"></div><div class="nowl" id="ts-now-datel"></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><span class="card-t" id="ts-lbl-ts2d"></span></div>
+          <div class="bar">
+            <input id="ts-input" class="code-input" type="text" spellcheck="false" autocomplete="off" autocapitalize="off">
+            <div class="seg" id="ts-unit">
+              <button data-v="auto"></button><button data-v="s">s</button><button data-v="ms">ms</button><button data-v="us">µs</button><button data-v="ns">ns</button>
+            </div>
+            <button class="btn small" id="ts-now-fill"></button>
+          </div>
+          <div id="ts-empty" class="empty"></div>
+          <div id="ts-result" class="rows"></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><span class="card-t" id="ts-lbl-d2ts"></span></div>
+          <div class="bar">
+            <input id="ts-dt" type="datetime-local" step="1">
+            <label class="check"><input type="checkbox" id="ts-dt-utc"><span id="ts-dt-utc-l"></span></label>
+            <button class="btn small" id="ts-dt-now"></button>
+          </div>
+          <div id="ts-dt-result" class="rows"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Encode / Decode ================= -->
+    <section id="pane-code" class="pane" role="tabpanel" hidden>
+      <div class="stack">
+        <div class="card">
+          <div class="card-h"><span class="card-t">Base64</span><span class="spacer" style="flex:1"></span>
+            <label class="check"><input type="checkbox" id="b64-url"><span id="b64-url-l"></span></label></div>
+          <textarea id="b64-in" class="code tiny" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+          <div class="bar">
+            <button class="btn primary" id="b64-enc"></button>
+            <button class="btn" id="b64-dec"></button>
+            <span class="spacer"></span>
+            <span class="info" id="b64-info"></span>
+            <button class="btn small" id="b64-use" hidden></button>
+            <button class="btn small" id="b64-copy" hidden></button>
+          </div>
+          <div class="errbox" id="b64-err" hidden></div>
+          <pre id="b64-out" class="codeblock" hidden></pre>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><span class="card-t" id="url-title"></span><span class="spacer" style="flex:1"></span>
+            <div class="seg" id="url-mode"><button data-v="component"></button><button data-v="uri"></button></div>
+            <label class="check"><input type="checkbox" id="url-plus"><span id="url-plus-l"></span></label></div>
+          <textarea id="url-in" class="code tiny" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+          <div class="bar">
+            <button class="btn primary" id="url-enc"></button>
+            <button class="btn" id="url-dec"></button>
+            <button class="btn" id="url-parse"></button>
+            <span class="spacer"></span>
+            <button class="btn small" id="url-use" hidden></button>
+            <button class="btn small" id="url-copy" hidden></button>
+          </div>
+          <div class="errbox" id="url-err" hidden></div>
+          <pre id="url-out" class="codeblock" hidden></pre>
+          <div id="url-parsed" hidden>
+            <div id="url-parts" class="rows"></div>
+            <div class="outhead" style="margin:8px 0 4px"><span class="collabel" id="url-q-lbl"></span><span class="spacer" style="flex:1"></span><button class="btn small" id="url-q-copy"></button></div>
+            <div class="tablewrap"><table class="kv" id="url-q"></table></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><span class="card-t">JWT</span><span class="card-s" id="jwt-note"></span><span class="spacer" style="flex:1"></span><span class="info" id="jwt-status"></span></div>
+          <textarea id="jwt-in" class="code tiny" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+          <div class="errbox" id="jwt-err" hidden></div>
+          <div id="jwt-out" hidden>
+            <div id="jwt-claims" class="rows" style="margin-bottom:8px"></div>
+            <div class="grid2">
+              <div style="min-width:0"><div class="outhead"><span class="collabel">Header</span><span class="spacer" style="flex:1"></span><button class="btn ghost small" id="jwt-h-copy"></button></div><pre id="jwt-header" class="codeblock"></pre></div>
+              <div style="min-width:0"><div class="outhead"><span class="collabel">Payload</span><span class="spacer" style="flex:1"></span><button class="btn ghost small" id="jwt-p-copy"></button></div><pre id="jwt-payload" class="codeblock"></pre></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Text / hash / generate ================= -->
+    <section id="pane-text" class="pane" role="tabpanel" hidden>
+      <div class="stack">
+        <div class="card">
+          <div class="card-h"><span class="card-t" id="hash-title"></span><span class="spacer" style="flex:1"></span>
+            <div class="seg" id="hash-fmt"><button data-v="hex">hex</button><button data-v="HEX">HEX</button><button data-v="b64">Base64</button></div></div>
+          <textarea id="hash-in" class="code tiny" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+          <input id="hash-key" class="code-input" type="text" spellcheck="false" autocomplete="off" autocapitalize="off">
+          <div class="info" id="hash-stats"></div>
+          <div id="hash-out" class="rows"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><span class="card-t" id="case-title"></span><span class="card-s" id="case-note"></span></div>
+          <textarea id="case-in" class="code tiny" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+          <div id="case-out" class="rows"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><span class="card-t" id="esc-title"></span><span class="spacer" style="flex:1"></span>
+            <div class="seg" id="esc-kind"><button data-v="json">JSON</button><button data-v="html">HTML</button><button data-v="unicode">\u</button></div></div>
+          <textarea id="esc-in" class="code tiny" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+          <div class="bar">
+            <button class="btn primary" id="esc-enc"></button>
+            <button class="btn" id="esc-dec"></button>
+            <span class="spacer"></span>
+            <button class="btn small" id="esc-use" hidden></button>
+            <button class="btn small" id="esc-copy" hidden></button>
+          </div>
+          <div class="errbox" id="esc-err" hidden></div>
+          <pre id="esc-out" class="codeblock" hidden></pre>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><span class="card-t">UUID</span><span class="spacer" style="flex:1"></span>
+            <div class="seg" id="uuid-ver"><button data-v="4">v4</button><button data-v="7">v7</button></div>
+            <select class="sel" id="uuid-count"><option>1</option><option>5</option><option>10</option><option>50</option></select>
+            <label class="check"><input type="checkbox" id="uuid-upper"><span id="uuid-upper-l"></span></label>
+            <label class="check"><input type="checkbox" id="uuid-nodash"><span id="uuid-nodash-l"></span></label></div>
+          <pre id="uuid-out" class="codeblock uuidlist"></pre>
+          <div class="bar">
+            <button class="btn primary" id="uuid-gen"></button>
+            <button class="btn" id="uuid-copy"></button>
+            <span class="spacer"></span>
+            <span class="info" id="uuid-note"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+'use strict';
+/* ==========================================================================
+ * Core: pure helpers (no DOM, no space SDK)
+ * ========================================================================== */
+const CORE = (function () {
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function pad3(n) { return n < 10 ? '00' + n : n < 100 ? '0' + n : String(n); }
+  function lineCol(src, pos) {
+    let line = 1, col = 1;
+    for (let k = 0; k < pos && k < src.length; k++) {
+      if (src[k] === '\n') { line++; col = 1; } else col++;
+    }
+    return { line: line, col: col };
+  }
+
+  /* ---------- JSON ---------- */
+  // One pass over a JSON text. Finds where it breaks ({ code, pos, line, col, ch }),
+  // and on valid text also the duplicate keys and the integers JSON.parse rounds.
+  function scanJson(src) {
+    let i = 0;
+    const n = src.length;
+    const dups = [];
+    const bigs = [];
+    function fail(code, at) {
+      const e = new Error(code);
+      e.code = code;
+      e.pos = at === undefined ? i : at;
+      throw e;
+    }
+    function ws() {
+      while (i < n && (src[i] === ' ' || src[i] === '\t' || src[i] === '\n' || src[i] === '\r')) i++;
+    }
+    function lit(word) {
+      for (let k = 0; k < word.length; k++) {
+        if (src[i + k] !== word[k]) fail(i + k >= n ? 'eof' : 'token', i + k);
+      }
+      i += word.length;
+    }
+    function digit(c) { return c >= '0' && c <= '9'; }
+    function num() {
+      const start = i;
+      let isInt = true;
+      if (src[i] === '-') i++;
+      if (!digit(src[i])) fail(i >= n ? 'eof' : 'number');
+      if (src[i] === '0') { i++; if (digit(src[i])) fail('leadingZero'); }
+      else while (i < n && digit(src[i])) i++;
+      if (src[i] === '.') {
+        isInt = false;
+        i++;
+        if (!digit(src[i])) fail(i >= n ? 'eof' : 'number');
+        while (i < n && digit(src[i])) i++;
+      }
+      if (src[i] === 'e' || src[i] === 'E') {
+        isInt = false;
+        i++;
+        if (src[i] === '+' || src[i] === '-') i++;
+        if (!digit(src[i])) fail(i >= n ? 'eof' : 'number');
+        while (i < n && digit(src[i])) i++;
+      }
+      if (isInt && i - start > 15) {
+        const tok = src.slice(start, i);
+        if (!Number.isSafeInteger(Number(tok))) bigs.push({ tok: tok, pos: start, as: String(Number(tok)) });
+      }
+    }
+    function str() {
+      const start = i;
+      i++;
+      while (i < n) {
+        const ch = src[i];
+        if (ch === '"') { i++; return src.slice(start, i); }
+        if (ch === '\\') {
+          i++;
+          const e = src[i];
+          if (e === undefined) fail('unterminated', start);
+          if ('"\\/bfnrt'.indexOf(e) >= 0) { i++; continue; }
+          if (e === 'u') {
+            for (let k = 1; k <= 4; k++) if (!/[0-9a-fA-F]/.test(src[i + k] || '')) fail('uescape', i + k);
+            i += 5;
+            continue;
+          }
+          fail('escape');
+        }
+        if (ch === '\n') fail('unterminated', start);
+        if (ch.charCodeAt(0) < 0x20) fail('ctrl');
+        i++;
+      }
+      fail('unterminated', start);
+    }
+    function obj() {
+      i++;
+      ws();
+      if (src[i] === '}') { i++; return; }
+      const seen = new Set();
+      for (;;) {
+        ws();
+        if (src[i] !== '"') {
+          if (i >= n) fail('eof');
+          if (src[i] === '}') fail('trailingComma');
+          if (src[i] === "'") fail('singleQuote');
+          if (src[i] === '/') fail('comment');
+          fail('propName');
+        }
+        const kpos = i;
+        const raw = str();
+        let key;
+        try { key = JSON.parse(raw); } catch (e) { key = raw; }
+        if (seen.has(key)) dups.push({ key: key, pos: kpos });
+        else seen.add(key);
+        ws();
+        if (src[i] !== ':') fail(i >= n ? 'eof' : 'colon');
+        i++;
+        val();
+        ws();
+        if (src[i] === ',') { i++; continue; }
+        if (src[i] === '}') { i++; return; }
+        if (i >= n) fail('eof');
+        if (src[i] === '/') fail('comment');
+        fail('commaObj');
+      }
+    }
+    function arr() {
+      i++;
+      ws();
+      if (src[i] === ']') { i++; return; }
+      for (;;) {
+        ws();
+        if (src[i] === ']') fail('trailingComma');
+        val();
+        ws();
+        if (src[i] === ',') { i++; continue; }
+        if (src[i] === ']') { i++; return; }
+        if (i >= n) fail('eof');
+        if (src[i] === '/') fail('comment');
+        fail('commaArr');
+      }
+    }
+    function val() {
+      ws();
+      if (i >= n) fail('eof');
+      const ch = src[i];
+      if (ch === '{') return obj();
+      if (ch === '[') return arr();
+      if (ch === '"') { str(); return; }
+      if (ch === 't') return lit('true');
+      if (ch === 'f') return lit('false');
+      if (ch === 'n') return lit('null');
+      if (ch === '-' || digit(ch)) return num();
+      if (ch === "'") fail('singleQuote');
+      if (ch === '/') fail('comment');
+      fail('char');
+    }
+    function locate(list) {
+      return list.map(function (d) { const lc = lineCol(src, d.pos); d.line = lc.line; d.col = lc.col; return d; });
+    }
+    try {
+      if (src.charCodeAt(0) === 0xFEFF) fail('bom', 0);
+      val();
+      ws();
+      if (i < n) fail('trailing');
+      return { error: null, dups: locate(dups.slice(0, 50)), dupCount: dups.length, bigs: locate(bigs.slice(0, 50)), bigCount: bigs.length };
+    } catch (e) {
+      let pos = typeof e.pos === 'number' ? e.pos : 0;
+      if (pos > n) pos = n;
+      const lc = lineCol(src, pos);
+      return { error: { code: e.code || 'char', message: e.message, pos: pos, line: lc.line, col: lc.col, ch: src[pos] }, dups: [], bigs: [] };
+    }
+  }
+
+  function jsonTryParse(text) {
+    const src = String(text == null ? '' : text);
+    let value, parseErr = null;
+    try { value = JSON.parse(src); } catch (e) { parseErr = e; }
+    const scan = scanJson(src);
+    if (!parseErr) return { ok: true, value: value, dups: scan.dups, dupCount: scan.dupCount || 0, bigs: scan.bigs, bigCount: scan.bigCount || 0 };
+    if (scan.error) return { ok: false, error: scan.error };
+    // The scanner found nothing: fall back to the engine's own words.
+    const msg = String(parseErr && parseErr.message ? parseErr.message : parseErr);
+    const m = /position (\d+)/.exec(msg);
+    const pos = m ? Number(m[1]) : src.length;
+    const lc = lineCol(src, pos);
+    return { ok: false, error: { code: 'engine', message: msg, pos: pos, line: lc.line, col: lc.col, ch: src[pos] } };
+  }
+
+  function jsonPretty(v, indent) {
+    const ind = indent === 'tab' ? '\t' : indent === 4 || indent === '4' ? 4 : 2;
+    return JSON.stringify(v, null, ind);
+  }
+  function jsonMinify(v) { return JSON.stringify(v); }
+
+  function jsonSortDeep(v) {
+    if (Array.isArray(v)) return v.map(jsonSortDeep);
+    if (v && typeof v === 'object') {
+      const out = {};
+      for (const k of Object.keys(v).sort()) out[k] = jsonSortDeep(v[k]);
+      return out;
+    }
+    return v;
+  }
+
+  function typeOf(v) {
+    if (v === null) return 'null';
+    if (Array.isArray(v)) return 'array';
+    return typeof v;
+  }
+
+  // Nesting depth counts containers: {} and [] are 1, {"a":{"b":1}} is 2.
+  function depthOf(v) {
+    let max = 0;
+    const stack = [[v, 1]];
+    while (stack.length) {
+      const it = stack.pop();
+      const x = it[0], d = it[1];
+      if (x && typeof x === 'object') {
+        if (d > max) max = d;
+        const vals = Array.isArray(x) ? x : Object.keys(x).map(function (k) { return x[k]; });
+        for (const c of vals) if (c && typeof c === 'object') stack.push([c, d + 1]);
+      }
+    }
+    return max;
+  }
+
+  function summarize(v) {
+    const t = typeOf(v);
+    if (t === 'object') return { type: 'object', count: Object.keys(v).length, depth: depthOf(v) };
+    if (t === 'array') return { type: 'array', count: v.length, depth: depthOf(v) };
+    if (t === 'string') return { type: 'string', count: v.length };
+    return { type: t };
+  }
+
+  // A parsed string that is itself a JSON object/array ("double-encoded" JSON).
+  function innerJson(v) {
+    if (typeof v !== 'string') return null;
+    const s = v.trim();
+    if (!(s[0] === '{' && s[s.length - 1] === '}') && !(s[0] === '[' && s[s.length - 1] === ']')) return null;
+    try { return { value: JSON.parse(s) }; } catch (e) { return null; }
+  }
+
+  function isIdent(k) { return /^[A-Za-z_$][\w$]*$/.test(k); }
+  function pathKey(path, k) { return path + (isIdent(k) ? '.' + k : '[' + JSON.stringify(k) + ']'); }
+
+  // Structural diff of two parsed JSON values. ops: add | remove | change.
+  function jsonDiff(a, b) {
+    const out = [];
+    const has = Object.prototype.hasOwnProperty;
+    (function walk(x, y, path) {
+      if (x === y) return;
+      const tx = typeOf(x), ty = typeOf(y);
+      if (tx === 'object' && ty === 'object') {
+        for (const k of Object.keys(x)) {
+          const p = pathKey(path, k);
+          if (!has.call(y, k)) out.push({ path: p, kind: 'remove', a: x[k] });
+          else walk(x[k], y[k], p);
+        }
+        for (const k of Object.keys(y)) if (!has.call(x, k)) out.push({ path: pathKey(path, k), kind: 'add', b: y[k] });
+        return;
+      }
+      if (tx === 'array' && ty === 'array') {
+        const n = Math.max(x.length, y.length);
+        for (let i = 0; i < n; i++) {
+          const p = path + '[' + i + ']';
+          if (i >= x.length) out.push({ path: p, kind: 'add', b: y[i] });
+          else if (i >= y.length) out.push({ path: p, kind: 'remove', a: x[i] });
+          else walk(x[i], y[i], p);
+        }
+        return;
+      }
+      out.push({ path: path, kind: 'change', a: x, b: y });
+    })(a, b, '$');
+    return out;
+  }
+
+  function shortVal(v, max) {
+    let s;
+    try { s = JSON.stringify(v); } catch (e) { s = String(v); }
+    if (s === undefined) s = 'undefined';
+    max = max || 70;
+    return s.length > max ? s.slice(0, max - 1) + '…' : s;
+  }
+
+  function diffReport(ops) {
+    return ops.map(function (op) {
+      if (op.kind === 'add') return '+ ' + op.path + ' = ' + shortVal(op.b, 200);
+      if (op.kind === 'remove') return '- ' + op.path + ' = ' + shortVal(op.a, 200);
+      return '~ ' + op.path + ': ' + shortVal(op.a, 100) + ' -> ' + shortVal(op.b, 100);
+    }).join('\n');
+  }
+
+  /* ---------- Regex ---------- */
+  // "/abc/gi" typed or pasted as a whole literal → { pattern, flags }
+  function parseRegexLiteral(s) {
+    const m = /^\/([\s\S]+)\/([a-z]*)$/.exec(String(s || ''));
+    if (!m) return null;
+    if (!/^[dgimsuvy]*$/.test(m[2])) return null;
+    return { pattern: m[1], flags: m[2] };
+  }
+
+  // Where to resume after an empty match: one code point on for u/v, one unit otherwise
+  // (the spec's AdvanceStringIndex, which matchAll and replace use too).
+  function advanceIndex(s, i, unicode) {
+    if (!unicode || i + 1 >= s.length) return i + 1;
+    const c = s.charCodeAt(i);
+    if (c >= 0xD800 && c <= 0xDBFF) {
+      const d = s.charCodeAt(i + 1);
+      if (d >= 0xDC00 && d <= 0xDFFF) return i + 2;
+    }
+    return i + 1;
+  }
+
+  function errMsg(e) { return String(e && e.message ? e.message : e); }
+
+  function reFindAll(pattern, flags, text, max) {
+    const src = String(text == null ? '' : text);
+    const fl = String(flags == null ? '' : flags);
+    let re;
+    try {
+      new RegExp(pattern, fl); // validate the flags exactly as typed (e.g. "gg", "uv")
+      re = new RegExp(pattern, fl.indexOf('g') >= 0 ? fl : fl + 'g');
+    } catch (e) {
+      return { ok: false, error: errMsg(e) };
+    }
+    const unicode = fl.indexOf('u') >= 0 || fl.indexOf('v') >= 0;
+    const limit = max || 1000;
+    const matches = [];
+    let truncated = false;
+    let m;
+    while ((m = re.exec(src)) !== null) {
+      const item = {
+        index: m.index,
+        end: m.index + m[0].length,
+        text: m[0],
+        groups: m.slice(1).map(function (g) { return g === undefined ? null : g; }),
+        named: m.groups ? Object.keys(m.groups).map(function (k) { return [k, m.groups[k] === undefined ? null : m.groups[k]]; }) : null,
+        indices: m.indices ? Array.prototype.map.call(m.indices, function (p) { return p ? [p[0], p[1]] : null; }) : null
+      };
+      matches.push(item);
+      if (m[0] === '') re.lastIndex = advanceIndex(src, re.lastIndex, unicode);
+      if (matches.length >= limit) { truncated = re.exec(src) !== null; break; }
+    }
+    return { ok: true, matches: matches, truncated: truncated, global: fl.indexOf('g') >= 0 };
+  }
+
+  function reReplace(pattern, flags, text, repl) {
+    const src = String(text == null ? '' : text);
+    const fl = String(flags == null ? '' : flags);
+    try {
+      const re = new RegExp(pattern, fl);
+      return { ok: true, result: src.replace(re, String(repl == null ? '' : repl)) };
+    } catch (e) {
+      return { ok: false, error: errMsg(e) };
+    }
+  }
+
+  // Text cut into segments for highlighting: [{ text, hit, n }] and { zw: true } for empty matches.
+  function reHighlight(text, matches, limit) {
+    const segs = [];
+    let pos = 0, used = 0;
+    const lim = limit || 400;
+    for (const m of matches) {
+      if (used >= lim) break;
+      if (m.index < pos) continue;
+      if (m.index > pos) segs.push({ text: text.slice(pos, m.index), hit: false });
+      if (!m.text) segs.push({ zw: true });
+      else segs.push({ text: m.text, hit: true, n: used });
+      pos = m.index + m.text.length;
+      used++;
+    }
+    if (pos < text.length) segs.push({ text: text.slice(pos), hit: false });
+    return segs;
+  }
+
+  /* ---------- bytes, Base64, URL, JWT ---------- */
+  function utf8(text) { return new TextEncoder().encode(String(text == null ? '' : text)); }
+  function bytesToBin(bytes) {
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return bin;
+  }
+  function bytesToB64(bytes, urlSafe) {
+    const b = btoa(bytesToBin(bytes));
+    return urlSafe ? b.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : b;
+  }
+  function bytesToHex(bytes) {
+    let s = '';
+    for (let i = 0; i < bytes.length; i++) s += (bytes[i] < 16 ? '0' : '') + bytes[i].toString(16);
+    return s;
+  }
+  // Standard or URL-safe Base64, padding optional, whitespace ignored → Uint8Array (null when invalid)
+  function b64ToBytes(s) {
+    let b = String(s == null ? '' : s).replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
+    if (!/^[A-Za-z0-9+/]*={0,2}$/.test(b)) return null;
+    b = b.replace(/=+$/, '');
+    if (b.length % 4 === 1) return null;
+    while (b.length % 4) b += '=';
+    let bin;
+    try { bin = atob(b); } catch (e) { return null; }
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+  function decodeUtf8(bytes) {
+    try { return { ok: true, text: new TextDecoder('utf-8', { fatal: true }).decode(bytes) }; }
+    catch (e) { return { ok: false }; }
+  }
+
+  function b64Encode(text, urlSafe) { return bytesToB64(utf8(text), urlSafe); }
+
+  // → { ok, text } | { ok, binary: true, hex, size } | { ok: false }
+  function b64Decode(b64) {
+    const s = String(b64 == null ? '' : b64);
+    if (!s.trim()) return { ok: true, text: '', size: 0 };
+    const bytes = b64ToBytes(s);
+    if (!bytes) return { ok: false, error: 'invalid' };
+    const t = decodeUtf8(bytes);
+    if (t.ok) return { ok: true, text: t.text, size: bytes.length };
+    const shown = bytes.subarray(0, 4096);
+    const hex = bytesToHex(shown).replace(/(..)/g, '$1 ').replace(/((?:.. ){16})/g, '$1\n').trim();
+    return { ok: true, binary: true, hex: hex, size: bytes.length, cut: bytes.length > shown.length };
+  }
+
+  function urlEncode(text, mode) {
+    const s = String(text == null ? '' : text);
+    try { return { ok: true, text: mode === 'uri' ? encodeURI(s) : encodeURIComponent(s) }; }
+    catch (e) { return { ok: false, error: 'surrogate' }; }
+  }
+  function urlDecode(text, plusIsSpace, mode) {
+    let s = String(text == null ? '' : text);
+    if (plusIsSpace) s = s.replace(/\+/g, ' ');
+    try { return { ok: true, text: mode === 'uri' ? decodeURI(s) : decodeURIComponent(s) }; }
+    catch (e) { return { ok: false, error: 'escape' }; }
+  }
+
+  // A full URL, or a bare query string ("a=1&b=2", "?a=1") → parts + params
+  function parseUrl(text) {
+    const s = String(text == null ? '' : text).trim();
+    if (!s) return { ok: false, error: 'empty' };
+    let u = null;
+    try { u = new URL(s); } catch (e) {
+      if (/^[\w.-]+\.[a-z]{2,}(?::\d+)?(?:[/?#]|$)/i.test(s)) { try { u = new URL('https://' + s); } catch (e2) { u = null; } }
+    }
+    if (u && u.protocol && u.host !== undefined && (u.host || /^(file|data|mailto|about|blob):$/.test(u.protocol) || u.pathname)) {
+      const params = [];
+      u.searchParams.forEach(function (v, k) { params.push([k, v]); });
+      return {
+        ok: true, isUrl: true,
+        parts: {
+          protocol: u.protocol, username: u.username, password: u.password, host: u.hostname, port: u.port,
+          pathname: u.pathname, search: u.search, hash: u.hash, origin: u.origin === 'null' ? '' : u.origin
+        },
+        params: params
+      };
+    }
+    if (/[=&]/.test(s) && !/\s/.test(s)) {
+      const q = s.replace(/^[^?]*\?/, '').replace(/#.*$/, '');
+      const params = [];
+      new URLSearchParams(q).forEach(function (v, k) { params.push([k, v]); });
+      return { ok: true, isUrl: false, parts: null, params: params };
+    }
+    return { ok: false, error: 'invalid' };
+  }
+
+  function paramsToObject(params) {
+    const o = {};
+    for (const p of params) {
+      if (Object.prototype.hasOwnProperty.call(o, p[0])) {
+        if (!Array.isArray(o[p[0]])) o[p[0]] = [o[p[0]]];
+        o[p[0]].push(p[1]);
+      } else o[p[0]] = p[1];
+    }
+    return o;
+  }
+
+  // header.payload.signature, each base64url (no padding needed); "Bearer " prefix ignored.
+  function jwtDecode(token) {
+    const s = String(token == null ? '' : token).trim().replace(/^Bearer\s+/i, '').replace(/\s+/g, '');
+    const parts = s.split('.');
+    if (parts.length === 5) return { ok: false, error: 'jwe' };
+    if (parts.length !== 3 || !parts[0] || !parts[1]) return { ok: false, error: 'shape' };
+    const hb = b64ToBytes(parts[0]), pb = b64ToBytes(parts[1]);
+    if (!hb || !pb) return { ok: false, error: 'base64' };
+    const ht = decodeUtf8(hb), pt = decodeUtf8(pb);
+    if (!ht.ok || !pt.ok) return { ok: false, error: 'utf8' };
+    let header, payload;
+    try { header = JSON.parse(ht.text); payload = JSON.parse(pt.text); } catch (e) { return { ok: false, error: 'json' }; }
+    const sb = parts[2] ? b64ToBytes(parts[2]) : new Uint8Array(0);
+    return { ok: true, header: header, payload: payload, sigBytes: sb ? sb.length : -1 };
+  }
+
+  /* ---------- Timestamps & dates ---------- */
+  const MAX_MS = 8.64e15;
+  function fmtYear(y) { return y < 0 ? '-' + String(-y).padStart(6, '0') : y > 9999 ? '+' + String(y).padStart(6, '0') : String(y).padStart(4, '0'); }
+  function fmtLocal(ms, withMs) {
+    const d = new Date(ms);
+    return fmtYear(d.getFullYear()) + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' +
+      pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds()) + (withMs ? '.' + pad3(d.getMilliseconds()) : '');
+  }
+  function fmtUTC(ms, withMs) {
+    const d = new Date(ms);
+    return fmtYear(d.getUTCFullYear()) + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()) + ' ' +
+      pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) + ':' + pad2(d.getUTCSeconds()) + (withMs ? '.' + pad3(d.getUTCMilliseconds()) : '');
+  }
+  function fmtLocalInput(ms) {
+    const d = new Date(ms);
+    return String(d.getFullYear()).padStart(4, '0') + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + 'T' +
+      pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+  }
+  // "UTC+08:00" for the local zone at that instant (DST-aware)
+  function fmtOffset(ms) {
+    const off = -new Date(ms).getTimezoneOffset();
+    const a = Math.abs(off);
+    return 'UTC' + (off >= 0 ? '+' : '-') + pad2(Math.floor(a / 60)) + ':' + pad2(a % 60);
+  }
+  function weekday(ms, zh) {
+    const d = new Date(ms).getDay();
+    return zh ? '周' + '日一二三四五六'[d] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d];
+  }
+
+  const UNIT_DIV = { s: null, ms: 1, us: 1000, ns: 1000000 };
+
+  // A number (s / ms / µs / ns, auto-detected by magnitude unless `unit` says) or a date string.
+  // → { ok, ms, unit, frac?, note? } | { ok: false, error: 'empty' | 'range' | 'unrecognized' }
+  function parseTsInput(raw, unit) {
+    const orig = String(raw == null ? '' : raw).trim();
+    if (!orig) return { ok: false, error: 'empty' };
+    // digit grouping ("1,700,000,000", "1_700_000_000") only counts for a plain number
+    const grouped = orig.replace(/[_,](?=\d)/g, '');
+    const s = /^[-+]?[\d.]+$/.test(grouped) ? grouped : orig;
+    const want = unit && unit !== 'auto' ? unit : null;
+    if (/^[-+]?\d+$/.test(s)) {
+      let big;
+      try { big = BigInt(s); } catch (e) { return { ok: false, error: 'unrecognized' }; }
+      const abs = big < 0n ? -big : big;
+      const u = want || (abs < 100000000000n ? 's' : abs < 100000000000000n ? 'ms' : abs < 100000000000000000n ? 'us' : 'ns');
+      let ms;
+      if (u === 's') ms = Number(big) * 1000;
+      else if (u === 'ms') ms = Number(big);
+      else {
+        const div = BigInt(UNIT_DIV[u]);
+        const q = big / div, r = big % div;
+        ms = Number(q) + Number(r) / UNIT_DIV[u];
+      }
+      if (!isFinite(ms) || Math.abs(ms) > MAX_MS) return { ok: false, error: 'range', unit: u };
+      return { ok: true, ms: ms, unit: u, auto: !want };
+    }
+    if (/^[-+]?(\d+\.\d*|\.\d+)$/.test(s)) {
+      const v = Number(s);
+      const u = want || (Math.abs(v) < 1e11 ? 's' : Math.abs(v) < 1e14 ? 'ms' : Math.abs(v) < 1e17 ? 'us' : 'ns');
+      const ms = u === 's' ? v * 1000 : u === 'ms' ? v : v / UNIT_DIV[u];
+      if (!isFinite(ms) || Math.abs(ms) > MAX_MS) return { ok: false, error: 'range', unit: u };
+      return { ok: true, ms: ms, unit: u, auto: !want };
+    }
+    const d = new Date(s);
+    if (isNaN(d.getTime())) return { ok: false, error: 'unrecognized' };
+    let note = null;
+    if (/^\d{4}-\d{2}(-\d{2})?$/.test(s)) note = 'utcDate';
+    else if (!/(Z|[+-]\d{2}:?\d{2}|GMT|UTC)\b/i.test(s) && !/[+-]\d{4}$/.test(s)) note = 'localTime';
+    return { ok: true, ms: d.getTime(), unit: 'date', note: note };
+  }
+
+  // 'YYYY-MM-DDTHH:mm[:ss[.mmm]]' as local time (or UTC) → ms (NaN when unreadable)
+  function fromLocalInput(s, asUtc) {
+    const m = /^(\d{4,6})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?$/.exec(String(s || ''));
+    if (!m) return NaN;
+    const y = Number(m[1]), mo = Number(m[2]) - 1, da = Number(m[3]), h = Number(m[4]), mi = Number(m[5]), se = Number(m[6] || 0);
+    const msec = m[7] ? Number(m[7].padEnd(3, '0')) : 0;
+    let t;
+    if (asUtc) {
+      const d = new Date(0);
+      d.setUTCFullYear(y, mo, da);
+      d.setUTCHours(h, mi, se, msec);
+      t = d.getTime();
+    } else {
+      const d = new Date(2000, 0, 1);
+      d.setFullYear(y, mo, da);
+      d.setHours(h, mi, se, msec);
+      t = d.getTime();
+    }
+    return isNaN(t) ? NaN : t;
+  }
+
+  function relTime(ms, now, zh) {
+    const diff = ms - now;
+    const abs = Math.abs(diff);
+    const future = diff > 0;
+    const pick = function (n, uZh, uEn) {
+      if (zh) return n + ' ' + uZh + (future ? '后' : '前');
+      const u = uEn + (n === 1 ? '' : 's');
+      return future ? 'in ' + n + ' ' + u : n + ' ' + u + ' ago';
+    };
+    if (abs < 1000) return zh ? '就是现在' : 'just now';
+    if (abs < 60000) return pick(Math.floor(abs / 1000), '秒', 'second');
+    if (abs < 3600000) return pick(Math.floor(abs / 60000), '分钟', 'minute');
+    if (abs < 86400000) return pick(Math.floor(abs / 3600000), '小时', 'hour');
+    if (abs < 86400000 * 30) return pick(Math.floor(abs / 86400000), '天', 'day');
+    if (abs < 86400000 * 365) return pick(Math.floor(abs / (86400000 * 30.44)), '个月', 'month');
+    const years = abs / (86400000 * 365.2425);
+    const y = years >= 100 ? Math.round(years) : Math.floor(years * 10) / 10;
+    return pick(y, '年', 'year');
+  }
+
+  /* ---------- text ---------- */
+  function splitWords(s) {
+    return String(s || '')
+      .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+      .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+      .split(/[\s_\-.\/\\:,;|]+/)
+      .filter(Boolean);
+  }
+  function cap(w) { return w ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : w; }
+  const CASES = {
+    camel: function (w) { return w.map(function (x, i) { return i ? cap(x) : x.toLowerCase(); }).join(''); },
+    pascal: function (w) { return w.map(cap).join(''); },
+    snake: function (w) { return w.map(function (x) { return x.toLowerCase(); }).join('_'); },
+    constant: function (w) { return w.map(function (x) { return x.toUpperCase(); }).join('_'); },
+    kebab: function (w) { return w.map(function (x) { return x.toLowerCase(); }).join('-'); },
+    dot: function (w) { return w.map(function (x) { return x.toLowerCase(); }).join('.'); },
+    title: function (w) { return w.map(cap).join(' '); },
+    sentence: function (w) { return w.map(function (x, i) { return i ? x.toLowerCase() : cap(x); }).join(' '); }
+  };
+  // Each line converted on its own, so a column of names converts as a column.
+  function convertCase(text, kind) {
+    if (kind === 'lower') return String(text).toLowerCase();
+    if (kind === 'upper') return String(text).toUpperCase();
+    return String(text).split('\n').map(function (line) { return CASES[kind](splitWords(line)); }).join('\n');
+  }
+
+  function jsonEscape(s) { return JSON.stringify(String(s)).slice(1, -1); }
+  // Accepts a quoted JSON string literal, or the inside of one (stray quotes / raw newlines tolerated).
+  function jsonUnescape(s) {
+    const t = String(s);
+    let lit;
+    if (/^\s*"[\s\S]*"\s*$/.test(t)) lit = t.trim();
+    else {
+      lit = '"';
+      for (let i = 0; i < t.length; i++) {
+        const c = t[i];
+        if (c === '\\' && i + 1 < t.length) { lit += c + t[i + 1]; i++; }
+        else if (c === '"') lit += '\\"';
+        else if (c === '\n') lit += '\\n';
+        else if (c === '\r') lit += '\\r';
+        else if (c === '\t') lit += '\\t';
+        else lit += c;
+      }
+      lit += '"';
+    }
+    try {
+      const v = JSON.parse(lit);
+      return typeof v === 'string' ? { ok: true, text: v } : { ok: false };
+    } catch (e) { return { ok: false }; }
+  }
+  const HTML_ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  const HTML_NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0', copy: '©', reg: '®', trade: '™', hellip: '…', mdash: '—', ndash: '–', laquo: '«', raquo: '»', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', middot: '·', times: '×', divide: '÷', yen: '¥', euro: '€', deg: '°', bull: '•', ensp: '\u2002', emsp: '\u2003', thinsp: '\u2009' };
+  function htmlEscape(s) { return String(s).replace(/[&<>"']/g, function (c) { return HTML_ESC[c]; }); }
+  function htmlUnescape(s) {
+    return String(s).replace(/&(#x[0-9a-f]+|#\d+|[a-z]+\d*);/gi, function (all, body) {
+      if (body[0] === '#') {
+        const cp = body[1] === 'x' || body[1] === 'X' ? parseInt(body.slice(2), 16) : parseInt(body.slice(1), 10);
+        if (!isFinite(cp) || cp < 0 || cp > 0x10FFFF || (cp >= 0xD800 && cp <= 0xDFFF)) return all;
+        return String.fromCodePoint(cp);
+      }
+      if (Object.prototype.hasOwnProperty.call(HTML_NAMED, body)) return HTML_NAMED[body];
+      if (/^(AMP|LT|GT|QUOT)$/.test(body)) return HTML_NAMED[body.toLowerCase()];
+      return all;
+    });
+  }
+  // Non-ASCII (and control chars) → \uXXXX, astral chars as surrogate pairs (JS / JSON / Java style)
+  function unicodeEscape(s) {
+    let out = '';
+    const t = String(s);
+    for (let i = 0; i < t.length; i++) {
+      const c = t.charCodeAt(i);
+      if (c >= 0x20 && c < 0x7f) out += t[i];
+      else if (c === 10) out += '\\n';
+      else if (c === 9) out += '\\t';
+      else if (c === 13) out += '\\r';
+      else out += '\\u' + c.toString(16).padStart(4, '0');
+    }
+    return out;
+  }
+  function unicodeUnescape(s) {
+    return String(s)
+      .replace(/\\u\{([0-9a-fA-F]{1,6})\}/g, function (a, h) { const cp = parseInt(h, 16); return cp <= 0x10FFFF ? String.fromCodePoint(cp) : a; })
+      .replace(/\\u([0-9a-fA-F]{4})/g, function (a, h) { return String.fromCharCode(parseInt(h, 16)); })
+      .replace(/\\x([0-9a-fA-F]{2})/g, function (a, h) { return String.fromCharCode(parseInt(h, 16)); })
+      .replace(/\\([ntr])/g, function (a, c) { return c === 'n' ? '\n' : c === 't' ? '\t' : '\r'; });
+  }
+
+  function textStats(s) {
+    const t = String(s == null ? '' : s);
+    let cps = 0;
+    for (const ch of t) { cps++; void ch; }
+    return { chars: cps, units: t.length, bytes: utf8(t).length, lines: t ? t.split('\n').length : 0 };
+  }
+
+  /* ---------- hashes (pure JS; SHA-* also through crypto.subtle when present) ---------- */
+  function md5(bytes) {
+    const K = new Int32Array(64), S = [7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21];
+    for (let i = 0; i < 64; i++) K[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296) | 0;
+    const n = bytes.length, total = ((n + 8) >>> 6) + 1, w = new Int32Array(total * 16);
+    for (let i = 0; i < n; i++) w[i >> 2] |= bytes[i] << ((i % 4) * 8);
+    w[n >> 2] |= 0x80 << ((n % 4) * 8);
+    w[total * 16 - 2] = (n * 8) | 0;
+    w[total * 16 - 1] = Math.floor(n / 536870912) | 0;
+    let a0 = 0x67452301, b0 = 0xefcdab89 | 0, c0 = 0x98badcfe | 0, d0 = 0x10325476;
+    for (let o = 0; o < w.length; o += 16) {
+      let a = a0, b = b0, c = c0, d = d0;
+      for (let i = 0; i < 64; i++) {
+        let f, g;
+        if (i < 16) { f = (b & c) | (~b & d); g = i; }
+        else if (i < 32) { f = (d & b) | (~d & c); g = (5 * i + 1) % 16; }
+        else if (i < 48) { f = b ^ c ^ d; g = (3 * i + 5) % 16; }
+        else { f = c ^ (b | ~d); g = (7 * i) % 16; }
+        const tmp = d; d = c; c = b;
+        const x = (a + f + K[i] + w[o + g]) | 0;
+        const s = S[(i >> 4) * 4 + (i % 4)];
+        b = (b + ((x << s) | (x >>> (32 - s)))) | 0;
+        a = tmp;
+      }
+      a0 = (a0 + a) | 0; b0 = (b0 + b) | 0; c0 = (c0 + c) | 0; d0 = (d0 + d) | 0;
+    }
+    const out = new Uint8Array(16);
+    [a0, b0, c0, d0].forEach(function (v, k) { for (let j = 0; j < 4; j++) out[k * 4 + j] = (v >>> (8 * j)) & 255; });
+    return out;
+  }
+  function padBE(bytes) {
+    const n = bytes.length, total = ((n + 8) >>> 6) + 1, w = new Int32Array(total * 16);
+    for (let i = 0; i < n; i++) w[i >> 2] |= bytes[i] << (24 - (i % 4) * 8);
+    w[n >> 2] |= 0x80 << (24 - (n % 4) * 8);
+    w[total * 16 - 1] = (n * 8) | 0;
+    w[total * 16 - 2] = Math.floor(n / 536870912) | 0;
+    return w;
+  }
+  function wordsBE(h) {
+    const out = new Uint8Array(h.length * 4);
+    h.forEach(function (v, k) { for (let j = 0; j < 4; j++) out[k * 4 + j] = (v >>> (24 - 8 * j)) & 255; });
+    return out;
+  }
+  function sha1(bytes) {
+    const w = padBE(bytes), W = new Int32Array(80);
+    let h0 = 0x67452301, h1 = 0xefcdab89 | 0, h2 = 0x98badcfe | 0, h3 = 0x10325476, h4 = 0xc3d2e1f0 | 0;
+    for (let o = 0; o < w.length; o += 16) {
+      for (let i = 0; i < 16; i++) W[i] = w[o + i];
+      for (let i = 16; i < 80; i++) { const x = W[i - 3] ^ W[i - 8] ^ W[i - 14] ^ W[i - 16]; W[i] = (x << 1) | (x >>> 31); }
+      let a = h0, b = h1, c = h2, d = h3, e = h4;
+      for (let i = 0; i < 80; i++) {
+        let f, k;
+        if (i < 20) { f = (b & c) | (~b & d); k = 0x5a827999; }
+        else if (i < 40) { f = b ^ c ^ d; k = 0x6ed9eba1; }
+        else if (i < 60) { f = (b & c) | (b & d) | (c & d); k = 0x8f1bbcdc | 0; }
+        else { f = b ^ c ^ d; k = 0xca62c1d6 | 0; }
+        const t = (((a << 5) | (a >>> 27)) + f + e + k + W[i]) | 0;
+        e = d; d = c; c = (b << 30) | (b >>> 2); b = a; a = t;
+      }
+      h0 = (h0 + a) | 0; h1 = (h1 + b) | 0; h2 = (h2 + c) | 0; h3 = (h3 + d) | 0; h4 = (h4 + e) | 0;
+    }
+    return wordsBE([h0, h1, h2, h3, h4]);
+  }
+  const K256 = new Int32Array([
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3,
+    0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13,
+    0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208,
+    0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2]);
+  function sha256(bytes) {
+    const w = padBE(bytes), W = new Int32Array(64);
+    const H = new Int32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]);
+    const r = function (x, n) { return (x >>> n) | (x << (32 - n)); };
+    for (let o = 0; o < w.length; o += 16) {
+      for (let i = 0; i < 16; i++) W[i] = w[o + i];
+      for (let i = 16; i < 64; i++) {
+        const s0 = r(W[i - 15], 7) ^ r(W[i - 15], 18) ^ (W[i - 15] >>> 3);
+        const s1 = r(W[i - 2], 17) ^ r(W[i - 2], 19) ^ (W[i - 2] >>> 10);
+        W[i] = (W[i - 16] + s0 + W[i - 7] + s1) | 0;
+      }
+      let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (let i = 0; i < 64; i++) {
+        const t1 = (h + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K256[i] + W[i]) | 0;
+        const t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      H[0] += a; H[1] += b; H[2] += c; H[3] += d; H[4] += e; H[5] += f; H[6] += g; H[7] += h;
+    }
+    return wordsBE(Array.prototype.slice.call(H));
+  }
+  // HMAC over one of the pure-JS hashes (block size 64 for MD5 / SHA-1 / SHA-256)
+  function hmac(fn, key, msg) {
+    let k = key.length > 64 ? fn(key) : key;
+    const kk = new Uint8Array(64); kk.set(k);
+    const ip = new Uint8Array(64 + msg.length), op = new Uint8Array(64 + (fn === md5 ? 16 : fn === sha1 ? 20 : 32));
+    for (let i = 0; i < 64; i++) { ip[i] = kk[i] ^ 0x36; op[i] = kk[i] ^ 0x5c; }
+    ip.set(msg, 64);
+    op.set(fn(ip), 64);
+    return fn(op);
+  }
+
+  /* ---------- UUID ---------- */
+  function rand(n) {
+    const bytes = new Uint8Array(n);
+    if (typeof crypto !== 'undefined' && crypto && crypto.getRandomValues) crypto.getRandomValues(bytes);
+    else for (let i = 0; i < n; i++) bytes[i] = Math.floor(Math.random() * 256);
+    return bytes;
+  }
+  function fmtUuid(bytes) {
+    const h = bytesToHex(bytes);
+    return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+  }
+  function uuid4() {
+    const bytes = rand(16);
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    return fmtUuid(bytes);
+  }
+  // RFC 9562 v7: 48-bit Unix ms, then random; sortable by creation time
+  function uuid7(ms) {
+    const bytes = rand(16);
+    let t = Math.floor(ms === undefined ? Date.now() : ms);
+    for (let i = 5; i >= 0; i--) { bytes[i] = t % 256; t = Math.floor(t / 256); }
+    bytes[6] = (bytes[6] & 0x0f) | 0x70;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    return fmtUuid(bytes);
+  }
+
+  return {
+    lineCol: lineCol, scanJson: scanJson, jsonTryParse: jsonTryParse, jsonPretty: jsonPretty, jsonMinify: jsonMinify,
+    jsonSortDeep: jsonSortDeep, summarize: summarize, innerJson: innerJson, jsonDiff: jsonDiff, shortVal: shortVal, diffReport: diffReport,
+    parseRegexLiteral: parseRegexLiteral, advanceIndex: advanceIndex, reFindAll: reFindAll, reReplace: reReplace, reHighlight: reHighlight,
+    utf8: utf8, bytesToB64: bytesToB64, bytesToHex: bytesToHex, b64ToBytes: b64ToBytes,
+    b64Encode: b64Encode, b64Decode: b64Decode, urlEncode: urlEncode, urlDecode: urlDecode, parseUrl: parseUrl, paramsToObject: paramsToObject,
+    jwtDecode: jwtDecode,
+    fmtLocal: fmtLocal, fmtUTC: fmtUTC, fmtLocalInput: fmtLocalInput, fmtOffset: fmtOffset, weekday: weekday,
+    parseTsInput: parseTsInput, fromLocalInput: fromLocalInput, relTime: relTime,
+    convertCase: convertCase, jsonEscape: jsonEscape, jsonUnescape: jsonUnescape, htmlEscape: htmlEscape, htmlUnescape: htmlUnescape,
+    unicodeEscape: unicodeEscape, unicodeUnescape: unicodeUnescape, textStats: textStats,
+    md5: md5, sha1: sha1, sha256: sha256, hmac: hmac, uuid4: uuid4, uuid7: uuid7
+  };
+})();
+
+/* ==========================================================================
+ * Page state
+ * ========================================================================== */
+const TABS = ['json', 're', 'ts', 'code', 'text'];
+const STORE_KEY = 'dev-kit:state';
+const FIELD_CAP = 200000; // longer inputs are not remembered
+// Remembered across reopen (user storage, this person only). Encode / JWT / hash / escape inputs are
+// deliberately left out: they often hold tokens and secrets.
+const SAVED_FIELDS = ['json-in', 'diff-a', 'diff-b', 're-pattern', 're-flags', 're-text', 're-repl', 'ts-input', 'ts-dt', 'case-in'];
+
+const state = {
+  zh: true,
+  tab: 'json',
+  jmode: 'format',
+  indent: '2',
+  lastJsonMode: '',
+  jsonOut: '',
+  jsonValue: undefined,
+  diffText: '',
+  tsUnit: 'auto',
+  urlMode: 'component',
+  hashFmt: 'hex',
+  escKind: 'json',
+  uuidVer: '4',
+  reTimer: 0,
+  hashTimer: 0,
+  saveTimer: 0,
+  hashSeq: 0,
+  loaded: false
+};
+
+function $(id) { return document.getElementById(id); }
+function T(zhText, enText) { return state.zh ? zhText : enText; }
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function show(id, on) { $(id).hidden = !on; }
+
+function toast(text) {
+  try { const p = space.ui.toast(String(text)); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+}
+
+async function copyText(text) {
+  if (!text) return;
+  try { await navigator.clipboard.writeText(text); toast(T('已复制', 'Copied')); return; } catch (e) {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    if (ok) { toast(T('已复制', 'Copied')); return; }
+  } catch (e) {}
+  toast(T('复制失败，请手动选择文本复制', 'Copy failed — select the text and copy it manually'));
+}
+
+// fillComposer needs the person's click: call it straight from the click handler, nothing awaited before it.
+function sendToComposer(text, lang) {
+  if (!text) return;
+  if (!space.ui || typeof space.ui.fillComposer !== 'function') {
+    toast(T('这个版本的 Mira 还不支持填入输入框', 'This Mira cannot fill the composer yet'));
+    return;
+  }
+  if (text.length > 48000) { toast(T('内容太长（超过 48000 字符），未填入输入框', 'Too long (over 48,000 characters) to fill the composer')); return; }
+  const body = '```' + (lang || '') + '\n' + text.replace(/\n+$/, '') + '\n```\n';
+  let p;
+  try { p = space.ui.fillComposer(body, { mode: 'append' }); } catch (e) { composerFailed(e); return; }
+  Promise.resolve(p).then(function () { toast(T('已追加到输入框', 'Added to the composer')); }, composerFailed);
+}
+function composerFailed(e) {
+  const code = e && e.code;
+  if (code === 'needs_gesture') toast(T('请再点一次', 'Press it again'));
+  else toast(T('没能填入输入框：', 'Could not fill the composer: ') + (e && e.message ? e.message : String(e)));
+}
+
+/* ==========================================================================
+ * Persistence
+ * ========================================================================== */
+function collectState() {
+  const fields = {};
+  for (const id of SAVED_FIELDS) {
+    const v = $(id).value;
+    if (v && v.length <= FIELD_CAP) fields[id] = v;
+  }
+  return {
+    v: 2, tab: state.tab, jmode: state.jmode, indent: state.indent, lastJsonMode: state.lastJsonMode,
+    tsUnit: state.tsUnit, dtUtc: $('ts-dt-utc').checked, b64Url: $('b64-url').checked,
+    urlMode: state.urlMode, urlPlus: $('url-plus').checked, hashFmt: state.hashFmt, escKind: state.escKind,
+    uuidVer: state.uuidVer, uuidCount: $('uuid-count').value, uuidUpper: $('uuid-upper').checked, uuidNodash: $('uuid-nodash').checked,
+    fields: fields
+  };
+}
+
+function scheduleSave() {
+  if (!state.loaded) return;
+  clearTimeout(state.saveTimer);
+  state.saveTimer = setTimeout(saveNow, 500);
+}
+function saveNow() {
+  clearTimeout(state.saveTimer);
+  if (!state.loaded || !window.space || !space.storage) return;
+  try {
+    const p = space.storage.set(STORE_KEY, collectState(), { scope: 'user' });
+    if (p && p.catch) p.catch(function () {});
+  } catch (e) {}
+}
+
+async function loadSaved() {
+  let s = null;
+  try { if (space.storage) s = await space.storage.get(STORE_KEY, { scope: 'user' }); } catch (e) { s = null; }
+  if (s && typeof s === 'object') {
+    const f = s.fields && typeof s.fields === 'object' ? s.fields : {};
+    for (const id of SAVED_FIELDS) if (typeof f[id] === 'string' && !$(id).value) $(id).value = f[id];
+    if (s.indent === '2' || s.indent === '4' || s.indent === 'tab') state.indent = s.indent;
+    if (['fmt', 'min', 'sort'].indexOf(s.lastJsonMode) >= 0) state.lastJsonMode = s.lastJsonMode;
+    if (['auto', 's', 'ms', 'us', 'ns'].indexOf(s.tsUnit) >= 0) state.tsUnit = s.tsUnit;
+    if (s.urlMode === 'component' || s.urlMode === 'uri') state.urlMode = s.urlMode;
+    if (['hex', 'HEX', 'b64'].indexOf(s.hashFmt) >= 0) state.hashFmt = s.hashFmt;
+    if (['json', 'html', 'unicode'].indexOf(s.escKind) >= 0) state.escKind = s.escKind;
+    if (s.uuidVer === '4' || s.uuidVer === '7') state.uuidVer = s.uuidVer;
+    $('ts-dt-utc').checked = !!s.dtUtc;
+    $('b64-url').checked = !!s.b64Url;
+    $('url-plus').checked = !!s.urlPlus;
+    $('uuid-upper').checked = !!s.uuidUpper;
+    $('uuid-nodash').checked = !!s.uuidNodash;
+    if (['1', '5', '10', '50'].indexOf(String(s.uuidCount)) >= 0) $('uuid-count').value = String(s.uuidCount);
+    if (s.jmode === 'format' || s.jmode === 'diff') setJMode(s.jmode);
+    if (TABS.indexOf(s.tab) >= 0) setTab(s.tab);
+  }
+  syncSegs();
+  rerunAll();
+  state.loaded = true;
+}
+
+// Re-derive every result from the inputs (after restore, or when the language changes).
+function rerunAll() {
+  if ($('json-in').value.trim() && state.lastJsonMode) doJson(state.lastJsonMode, true); else renderJsonEmpty();
+  const bothDiff = $('diff-a').value.trim() && $('diff-b').value.trim();
+  if (state.diffShown || (!state.loaded && bothDiff)) runDiff(); else renderDiffEmpty();
+  runRe();
+  renderTsInput();
+  renderDtInput();
+  if (!$('jwt-out').hidden || !$('jwt-err').hidden) doJwt();
+  renderCase();
+  scheduleHash();
+  if (state.b64Last !== undefined && $('b64-in').value) doB64(state.b64Last);
+  if (state.urlLast === 'parse') doUrlParse(); else if (state.urlLast !== undefined && $('url-in').value) doUrl(state.urlLast === 'enc');
+  if (state.escLast !== undefined && $('esc-in').value) doEsc(state.escLast);
+  renderUuidNote();
+}
+
+/* ==========================================================================
+ * Tabs, segments and labels
+ * ========================================================================== */
+function setTab(tab) {
+  state.tab = tab;
+  for (const t of TABS) {
+    $('pane-' + t).hidden = t !== tab;
+    const b = $('tb-' + t);
+    b.classList.toggle('active', t === tab);
+    b.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+    b.tabIndex = t === tab ? 0 : -1;
+  }
+  if (tab === 'ts') tickNow();
+  scheduleSave();
+}
+
+function setJMode(mode) {
+  state.jmode = mode;
+  $('jm-format').classList.toggle('active', mode === 'format');
+  $('jm-diff').classList.toggle('active', mode === 'diff');
+  show('json-format-view', mode === 'format');
+  show('json-diff-view', mode === 'diff');
+  scheduleSave();
+}
+
+function syncSeg(id, value) {
+  $(id).querySelectorAll('button').forEach(function (b) {
+    const on = b.dataset.v === String(value);
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+function syncSegs() {
+  syncSeg('j-indent', state.indent);
+  syncSeg('ts-unit', state.tsUnit);
+  syncSeg('url-mode', state.urlMode);
+  syncSeg('hash-fmt', state.hashFmt);
+  syncSeg('esc-kind', state.escKind);
+  syncSeg('uuid-ver', state.uuidVer);
+}
+function onSeg(id, fn) {
+  $(id).addEventListener('click', function (ev) {
+    const b = ev.target.closest('button');
+    if (b && b.dataset.v !== undefined) fn(b.dataset.v);
+  });
+}
+
+const RE_FLAGS = [
+  ['g', '全局：找出全部匹配', 'global: all matches'],
+  ['i', '忽略大小写', 'ignore case'],
+  ['m', '多行：^ $ 匹配每行首尾', 'multiline: ^ and $ match at line breaks'],
+  ['s', 'dotAll：. 也匹配换行', 'dotAll: . matches newlines'],
+  ['u', 'Unicode 模式', 'unicode'],
+  ['v', 'Unicode 集合（unicodeSets，与 u 互斥）', 'unicode sets (exclusive with u)'],
+  ['y', '粘连：从 lastIndex 处连续匹配', 'sticky: matches must be contiguous'],
+  ['d', '记录各组起止下标（indices）', 'indices: start/end of each group']
+];
+const RE_PRESETS = [
+  ['', '常用正则…', 'Common patterns…', ''],
+  ['[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+', '邮箱', 'Email', 'g'],
+  ['\\b1[3-9]\\d{9}\\b', '中国大陆手机号', 'CN mobile number', 'g'],
+  ['https?:\\/\\/[^\\s"\'<>]+', 'URL', 'URL', 'g'],
+  ['\\b(?:(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)\\.){3}(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)\\b', 'IPv4', 'IPv4', 'g'],
+  ['(?<year>\\d{4})-(?<month>\\d{2})-(?<day>\\d{2})', '日期 YYYY-MM-DD（命名组）', 'Date YYYY-MM-DD (named groups)', 'g'],
+  ['#(?:[0-9a-fA-F]{3}){1,2}\\b', '十六进制颜色', 'Hex color', 'g'],
+  ['[\\u4e00-\\u9fff]+', '连续汉字', 'Chinese characters', 'g'],
+  ['^\\s+|\\s+$', '首尾空白', 'Leading/trailing spaces', 'gm'],
+  ['\\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\b', 'UUID', 'UUID', 'gi']
+];
+
+function renderChrome() {
+  document.documentElement.lang = state.zh ? 'zh-CN' : 'en';
+  document.title = T('开发小工具', 'Dev Kit');
+  $('ptitle').textContent = T('开发小工具', 'Dev Kit');
+  $('tb-re').textContent = T('正则', 'RegExp');
+  $('tb-ts').textContent = T('时间戳', 'Timestamp');
+  $('tb-code').textContent = T('编解码', 'Encode');
+  $('tb-text').textContent = T('文本 · 哈希', 'Text · Hash');
+
+  // JSON
+  $('jm-format').textContent = T('格式化 / 校验', 'Format / validate');
+  $('jm-diff').textContent = T('对比两份 JSON', 'Compare two JSONs');
+  $('json-in').placeholder = T('粘贴 JSON…', 'Paste JSON…');
+  $('j-fmt').textContent = T('格式化', 'Format');
+  $('j-min').textContent = T('压缩', 'Minify');
+  $('j-sort').textContent = T('键排序', 'Sort keys');
+  $('j-indent').title = T('缩进', 'Indent');
+  $('j-clear').textContent = T('清空', 'Clear');
+  $('j-copy').textContent = T('复制', 'Copy');
+  $('j-use').textContent = T('放回输入', 'Use as input');
+  $('j-use').title = T('用结果替换上面的输入', 'Replace the input with this result');
+  $('j-send').textContent = T('→ 输入框', '→ Composer');
+  $('j-send').title = T('以代码块追加到当前会话的输入框（不发送）', 'Append as a code block to the active composer (not sent)');
+  $('j-inner').textContent = T('展开内层 JSON', 'Parse inner JSON');
+  $('lbl-diff-a').textContent = T('原 JSON（A）', 'Original (A)');
+  $('lbl-diff-b').textContent = T('新 JSON（B）', 'Changed (B)');
+  $('diff-a').placeholder = T('粘贴原 JSON…', 'Paste the original JSON…');
+  $('diff-b').placeholder = T('粘贴新 JSON…', 'Paste the changed JSON…');
+  $('d-run').textContent = T('对比', 'Compare');
+  $('d-swap').textContent = T('A ⇄ B', 'A ⇄ B');
+  $('d-swap').title = T('交换两侧', 'Swap sides');
+  $('d-clear').textContent = T('清空', 'Clear');
+  $('d-copy').textContent = T('复制差异', 'Copy diff');
+  $('d-send').textContent = T('→ 输入框', '→ Composer');
+
+  // Regex
+  $('re-pattern').placeholder = T('正则表达式，也可以直接粘贴 /pattern/flags', 'pattern — or paste a whole /pattern/flags');
+  const fb = $('re-flagbtns');
+  fb.textContent = '';
+  for (const f of RE_FLAGS) {
+    const b = el('button', 'flag', f[0]);
+    b.type = 'button';
+    b.dataset.f = f[0];
+    b.title = f[0] + ' — ' + T(f[1], f[2]);
+    fb.appendChild(b);
+  }
+  syncFlagButtons();
+  const ps = $('re-preset');
+  ps.textContent = '';
+  RE_PRESETS.forEach(function (p, i) {
+    const o = el('option', null, T(p[1], p[2]));
+    o.value = String(i);
+    ps.appendChild(o);
+  });
+  $('re-lbl-text').textContent = T('测试文本', 'Test text');
+  $('re-text').placeholder = T('粘贴要匹配的文本…', 'Paste text to match…');
+  $('re-lbl-repl').textContent = T('替换', 'Replace');
+  $('re-repl').placeholder = T('替换为…（支持 $1、$<name>、$&；留空 = 删除匹配）', 'replace with… ($1, $<name>, $& work; empty deletes the matches)');
+  $('re-repl-copy').textContent = T('复制结果', 'Copy result');
+
+  // Timestamp
+  $('ts-lbl-now').textContent = T('现在', 'Now');
+  $('ts-now-sl').textContent = T('Unix 秒 · 点击复制', 'Unix seconds · click to copy');
+  $('ts-now-msl').textContent = T('毫秒 · 点击复制', 'milliseconds · click to copy');
+  $('ts-now-datel').textContent = T('本地时间 · 点击复制 ISO', 'local time · click to copy ISO');
+  $('ts-lbl-ts2d').textContent = T('时间戳 → 日期', 'Timestamp → date');
+  $('ts-input').placeholder = T('秒 / 毫秒 / 微秒 / 纳秒，或日期字符串如 2026-01-01 08:00', 's / ms / µs / ns, or a date like 2026-01-01 08:00');
+  $('ts-unit').querySelector('[data-v="auto"]').textContent = T('自动', 'Auto');
+  $('ts-unit').title = T('时间戳单位（自动按位数判断）', 'Unit (auto guesses from the magnitude)');
+  $('ts-now-fill').textContent = T('填入当前', 'Use now');
+  $('ts-lbl-d2ts').textContent = T('日期 → 时间戳', 'Date → timestamp');
+  $('ts-dt-utc-l').textContent = T('按 UTC 解释', 'as UTC');
+  $('ts-dt-now').textContent = T('现在', 'Now');
+
+  // Encode
+  $('b64-url-l').textContent = T('URL 安全（base64url）', 'URL-safe (base64url)');
+  $('b64-in').placeholder = T('文本 或 Base64（标准 / URL 安全，可无 = 补位）…', 'text or Base64 (standard or URL-safe, padding optional)…');
+  $('b64-enc').textContent = T('编码', 'Encode');
+  $('b64-dec').textContent = T('解码', 'Decode');
+  $('url-title').textContent = T('URL 编解码 / 解析', 'URL encode / parse');
+  $('url-mode').querySelector('[data-v="component"]').textContent = T('参数', 'Component');
+  $('url-mode').querySelector('[data-v="component"]').title = 'encodeURIComponent / decodeURIComponent';
+  $('url-mode').querySelector('[data-v="uri"]').textContent = T('整条 URL', 'Whole URL');
+  $('url-mode').querySelector('[data-v="uri"]').title = 'encodeURI / decodeURI';
+  $('url-plus-l').textContent = T('解码时 + 视为空格', '+ means space when decoding');
+  $('url-in').placeholder = T('文本、URL 编码串，或整条 URL / 查询串（a=1&b=2）…', 'text, an encoded string, or a URL / query string (a=1&b=2)…');
+  $('url-enc').textContent = T('编码', 'Encode');
+  $('url-dec').textContent = T('解码', 'Decode');
+  $('url-parse').textContent = T('解析 URL', 'Parse URL');
+  $('url-q-lbl').textContent = T('查询参数', 'Query parameters');
+  $('url-q-copy').textContent = T('复制为 JSON', 'Copy as JSON');
+  $('jwt-note').textContent = T('仅本地解码，不验证签名', 'decoded locally; signature not verified');
+  $('jwt-in').placeholder = T('粘贴 JWT（header.payload.signature，可带 Bearer 前缀）…', 'Paste a JWT (header.payload.signature, "Bearer " is fine)…');
+  $('jwt-h-copy').textContent = T('复制', 'Copy');
+  $('jwt-p-copy').textContent = T('复制', 'Copy');
+  for (const id of ['b64', 'url', 'esc']) {
+    $(id + '-copy').textContent = T('复制结果', 'Copy result');
+    $(id + '-use').textContent = T('放回输入', 'Use as input');
+  }
+
+  // Text
+  $('hash-title').textContent = T('哈希 / HMAC', 'Hash / HMAC');
+  $('hash-in').placeholder = T('输入文本，实时计算 MD5 / SHA-1 / SHA-256 / SHA-512（UTF-8）…', 'Type text — MD5 / SHA-1 / SHA-256 / SHA-512 update as you type (UTF-8)…');
+  $('hash-key').placeholder = T('HMAC 密钥（可选，填了就算 HMAC）', 'HMAC key (optional — fill it to get HMACs)');
+  $('case-title').textContent = T('命名风格转换', 'Case converter');
+  $('case-note').textContent = T('逐行转换 · 点击结果复制', 'line by line · click a result to copy');
+  $('case-in').placeholder = T('例如 getUserName、user_id、first-name（每行一个）', 'e.g. getUserName, user_id, first-name (one per line)');
+  $('esc-title').textContent = T('转义 / 反转义', 'Escape / unescape');
+  $('esc-in').placeholder = T('文本…', 'Text…');
+  $('esc-enc').textContent = T('转义', 'Escape');
+  $('esc-dec').textContent = T('反转义', 'Unescape');
+  $('uuid-upper-l').textContent = T('大写', 'Upper');
+  $('uuid-nodash-l').textContent = T('无连字符', 'No dashes');
+  $('uuid-count').title = T('数量', 'How many');
+  $('uuid-ver').querySelector('[data-v="4"]').title = T('随机', 'random');
+  $('uuid-ver').querySelector('[data-v="7"]').title = T('按时间排序（RFC 9562）', 'time-ordered (RFC 9562)');
+  $('uuid-gen').textContent = T('重新生成', 'Generate');
+  $('uuid-copy').textContent = T('复制', 'Copy');
+  renderUuidNote();
+}
+
+/* ==========================================================================
+ * JSON tab
+ * ========================================================================== */
+const JSON_ERR = {
+  eof: ['内容意外结束（缺少右括号或引号？）', 'unexpected end of input (missing a bracket or quote?)'],
+  token: ['无法识别的词（只允许 true / false / null）', 'unknown word (only true / false / null are allowed)'],
+  number: ['数字格式不对', 'invalid number'],
+  leadingZero: ['数字不能以 0 开头', 'numbers cannot have leading zeros'],
+  unterminated: ['字符串没有结束（缺少右引号，或字符串里有换行）', 'unterminated string (missing quote, or a raw line break inside)'],
+  uescape: ['\\u 后面要跟 4 位十六进制', '\\u must be followed by 4 hex digits'],
+  escape: ['无效的转义字符', 'invalid escape'],
+  ctrl: ['字符串里有未转义的控制字符（如 Tab）', 'unescaped control character in a string (e.g. a tab)'],
+  trailingComma: ['多余的逗号（JSON 不允许尾随逗号）', 'trailing comma (JSON does not allow it)'],
+  singleQuote: ['JSON 只能用双引号', 'JSON strings and keys need double quotes'],
+  comment: ['JSON 不支持注释', 'JSON does not allow comments'],
+  propName: ['这里应是用双引号括起的键名', 'expected a property name in double quotes'],
+  colon: ['键名后面缺少冒号 :', "expected ':' after the property name"],
+  commaObj: ['缺少逗号 , 或右花括号 }', "expected ',' or '}'"],
+  commaArr: ['缺少逗号 , 或右方括号 ]', "expected ',' or ']'"],
+  char: ['意外的字符', 'unexpected character'],
+  trailing: ['JSON 值结束后还有多余内容', 'extra content after the JSON value'],
+  bom: ['开头有 BOM（\\uFEFF），请去掉', 'starts with a BOM (\\uFEFF) — remove it']
+};
+
+function describeJsonErr(err) {
+  if (!err) return '';
+  const m = JSON_ERR[err.code];
+  let msg = m ? T(m[0], m[1]) : err.message;
+  if ((err.code === 'char' || err.code === 'token') && err.ch) msg += ' ' + JSON.stringify(err.ch);
+  return T('第 ' + err.line + ' 行，第 ' + err.col + ' 列：', 'Line ' + err.line + ', column ' + err.col + ': ') + msg;
+}
+
+// Error text plus the broken line with a caret under the column.
+function fillJsonError(box, err, src, prefix) {
+  box.textContent = '';
+  box.appendChild(document.createTextNode((prefix || '') + describeJsonErr(err)));
+  const lines = String(src).split('\n');
+  const lineText = (lines[err.line - 1] || '').replace(/\r$/, '');
+  if (!lineText) return;
+  let start = 0, colIdx = err.col - 1;
+  if (lineText.length > 120) { start = Math.max(0, colIdx - 60); }
+  const seg = lineText.slice(start, start + 120).replace(/\t/g, ' ');
+  const pre = el('span', 'errline');
+  pre.appendChild(document.createTextNode((start > 0 ? '…' : '') + seg + (start + 120 < lineText.length ? '…' : '') + '\n'));
+  pre.appendChild(el('span', 'caret', ' '.repeat(Math.max(0, colIdx - start + (start > 0 ? 1 : 0))) + '^'));
+  box.appendChild(pre);
+}
+
+function summarizeText(s) {
+  if (s.type === 'object') return T('对象 · ' + s.count + ' 个键 · 深度 ' + s.depth, 'object · ' + s.count + ' keys · depth ' + s.depth);
+  if (s.type === 'array') return T('数组 · ' + s.count + ' 项 · 深度 ' + s.depth, 'array · ' + s.count + ' items · depth ' + s.depth);
+  if (s.type === 'string') return T('字符串 · ' + s.count + ' 字符', 'string · ' + s.count + ' chars');
+  if (s.type === 'number') return T('数字', 'number');
+  if (s.type === 'boolean') return T('布尔值', 'boolean');
+  if (s.type === 'null') return 'null';
+  return s.type;
+}
+
+function renderJsonEmpty() {
+  state.jsonOut = '';
+  state.jsonValue = undefined;
+  show('j-err', false);
+  show('j-warn', false);
+  show('j-outbox', false);
+  show('j-empty', true);
+  $('j-status').textContent = '';
+  $('j-status').className = 'info';
+  $('j-empty').textContent = T('粘贴 JSON 后点「格式化」（⌘/Ctrl + Enter），会标出出错的行和列。', 'Paste JSON and press Format (⌘/Ctrl + Enter); errors point at the line and column.');
+}
+
+function doJson(mode, quiet) {
+  const src = $('json-in').value;
+  if (!src.trim()) { renderJsonEmpty(); return; }
+  state.lastJsonMode = mode;
+  show('j-empty', false);
+  const r = CORE.jsonTryParse(src);
+  if (!r.ok) {
+    fillJsonError($('j-err'), r.error, src);
+    show('j-err', true);
+    show('j-warn', false);
+    show('j-outbox', false);
+    state.jsonOut = '';
+    state.jsonValue = undefined;
+    $('j-status').textContent = T('✗ 不是有效的 JSON', '✗ not valid JSON');
+    $('j-status').className = 'info bad';
+    scheduleSave();
+    return;
+  }
+  let out;
+  if (mode === 'min') out = CORE.jsonMinify(r.value);
+  else if (mode === 'sort') out = CORE.jsonPretty(CORE.jsonSortDeep(r.value), state.indent);
+  else out = CORE.jsonPretty(r.value, state.indent);
+  state.jsonOut = out;
+  state.jsonValue = r.value;
+  show('j-err', false);
+  // warnings: duplicate keys, integers that lose precision
+  const warns = [];
+  if (r.dupCount) {
+    const list = r.dups.slice(0, 5).map(function (d) { return JSON.stringify(d.key) + T('（第 ' + d.line + ' 行）', ' (line ' + d.line + ')'); }).join(T('、', ', '));
+    warns.push(T('⚠ 有 ' + r.dupCount + ' 个重复的键，只保留最后一个：', '⚠ ' + r.dupCount + ' duplicate key(s); only the last one is kept: ') + list);
+  }
+  if (r.bigCount) {
+    const b = r.bigs[0];
+    warns.push(T('⚠ 有 ' + r.bigCount + ' 个整数超出 2^53，格式化后会丢失精度，如 ', '⚠ ' + r.bigCount + ' integer(s) exceed 2^53 and lose precision, e.g. ') + b.tok + ' → ' + b.as);
+  }
+  $('j-warn').textContent = warns.join('\n');
+  show('j-warn', warns.length > 0);
+  show('j-outbox', true);
+  $('j-out').textContent = out;
+  $('j-summary').textContent = summarizeText(CORE.summarize(r.value)) + ' · ' + out.length.toLocaleString() + T(' 字符', ' chars');
+  show('j-inner', !!CORE.innerJson(r.value));
+  $('j-status').textContent = T('✓ 有效的 JSON', '✓ valid JSON');
+  $('j-status').className = 'info ok';
+  if (!quiet) scheduleSave();
+}
+
+function shortValForRow(op) {
+  if (op.kind === 'add') return '= ' + CORE.shortVal(op.b);
+  if (op.kind === 'remove') return '= ' + CORE.shortVal(op.a);
+  return CORE.shortVal(op.a, 40) + ' → ' + CORE.shortVal(op.b, 40);
+}
+
+function renderDiffEmpty() {
+  state.diffText = '';
+  state.diffShown = false;
+  show('d-err', false);
+  show('d-summary', false);
+  show('d-copy', false);
+  show('d-send', false);
+  $('d-list').textContent = '';
+  show('d-empty', true);
+  $('d-empty').textContent = T('左右各贴一份 JSON，点「对比」：按 JSON 路径列出新增、删除和修改；键的顺序不同不算差异，数组按下标比较。', 'Paste one JSON on each side and press Compare: additions, removals and changes are listed by JSON path; key order is ignored, arrays compare by index.');
+}
+
+function runDiff() {
+  const aTxt = $('diff-a').value, bTxt = $('diff-b').value;
+  if (!aTxt.trim() && !bTxt.trim()) { renderDiffEmpty(); return; }
+  state.diffShown = true;
+  show('d-empty', false);
+  show('d-err', false);
+  show('d-summary', false);
+  show('d-copy', false);
+  show('d-send', false);
+  $('d-list').textContent = '';
+  state.diffText = '';
+  const A = CORE.jsonTryParse(aTxt);
+  if (!A.ok) {
+    fillJsonError($('d-err'), A.error, aTxt, T('A（原 JSON）有误 · ', 'A (original) · '));
+    show('d-err', true);
+    return;
+  }
+  const B = CORE.jsonTryParse(bTxt);
+  if (!B.ok) {
+    fillJsonError($('d-err'), B.error, bTxt, T('B（新 JSON）有误 · ', 'B (changed) · '));
+    show('d-err', true);
+    return;
+  }
+  const ops = CORE.jsonDiff(A.value, B.value);
+  show('d-summary', true);
+  if (!ops.length) {
+    $('d-summary').textContent = T('✓ 两个 JSON 内容一致', '✓ The two JSONs are the same');
+    $('d-summary').className = 'dsummary info ok';
+    return;
+  }
+  $('d-summary').className = 'dsummary';
+  let adds = 0, removes = 0, changes = 0;
+  for (const op of ops) {
+    if (op.kind === 'add') adds++;
+    else if (op.kind === 'remove') removes++;
+    else changes++;
+  }
+  $('d-summary').textContent = T(
+    '共 ' + ops.length + ' 处差异：+' + adds + ' 新增 · −' + removes + ' 删除 · ~' + changes + ' 修改',
+    ops.length + ' difference' + (ops.length === 1 ? '' : 's') + ': +' + adds + ' added · −' + removes + ' removed · ~' + changes + ' changed'
+  );
+  state.diffText = CORE.diffReport(ops);
+  show('d-copy', true);
+  show('d-send', true);
+  const LIMIT = 500;
+  const frag = document.createDocumentFragment();
+  ops.slice(0, LIMIT).forEach(function (op) {
+    const li = el('li', 'drow ' + op.kind);
+    li.appendChild(el('span', 'dsym', op.kind === 'add' ? '+' : op.kind === 'remove' ? '−' : '~'));
+    li.appendChild(el('span', 'dpath', op.path));
+    li.appendChild(el('span', 'dval', shortValForRow(op)));
+    frag.appendChild(li);
+  });
+  if (ops.length > LIMIT) frag.appendChild(el('li', 'drow', T('……还有 ' + (ops.length - LIMIT) + ' 处未显示（复制差异可拿到全部）', '… ' + (ops.length - LIMIT) + ' more not shown (Copy diff has them all)')));
+  $('d-list').appendChild(frag);
+}
+
+/* ==========================================================================
+ * Regex tab
+ * ========================================================================== */
+function scheduleRe() {
+  clearTimeout(state.reTimer);
+  state.reTimer = setTimeout(function () { runRe(); scheduleSave(); }, 160);
+}
+
+function syncFlagButtons() {
+  const f = $('re-flags').value;
+  $('re-flagbtns').querySelectorAll('.flag').forEach(function (b) {
+    const on = f.indexOf(b.dataset.f) >= 0;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+
+function toggleFlag(f) {
+  let flags = $('re-flags').value;
+  if (flags.indexOf(f) >= 0) flags = flags.split(f).join('');
+  else {
+    if (f === 'u') flags = flags.replace(/v/g, '');
+    if (f === 'v') flags = flags.replace(/u/g, '');
+    flags += f;
+  }
+  // canonical order, like RegExp.prototype.flags
+  $('re-flags').value = 'dgimsuvy'.split('').filter(function (c) { return flags.indexOf(c) >= 0; }).join('') +
+    flags.replace(/[dgimsuvy]/g, '');
+  syncFlagButtons();
+  runRe();
+  scheduleSave();
+}
+
+function runRe() {
+  const pat = $('re-pattern').value;
+  const flags = $('re-flags').value.trim();
+  const text = $('re-text').value;
+  const preview = $('re-preview');
+  const matchesEl = $('re-matches');
+  const replOut = $('re-repl-out');
+  syncFlagButtons();
+  preview.textContent = '';
+  matchesEl.textContent = '';
+  show('re-preview', false);
+  show('re-repl-out', false);
+  show('re-repl-head', false);
+  show('re-err', false);
+  $('re-count').textContent = '';
+  $('re-count').className = 'info';
+  $('re-repl-note').textContent = '';
+  show('re-empty', !pat || !text);
+  if (!pat) {
+    $('re-empty').textContent = T('在上面输入正则，下面粘贴测试文本：匹配会实时高亮，并列出每处的位置和捕获组。', 'Type a pattern above and paste text here: matches highlight as you type, with each one\'s position and groups listed.');
+    return;
+  }
+  const r = CORE.reFindAll(pat, flags, text);
+  if (!r.ok) {
+    $('re-err').textContent = T('正则有误：', 'Invalid pattern: ') + r.error;
+    show('re-err', true);
+    show('re-empty', false);
+    return;
+  }
+  if (!text) {
+    $('re-empty').textContent = T('正则有效 ✓ 粘贴测试文本看看匹配。', 'Pattern is valid ✓ — paste some text to test it.');
+    return;
+  }
+  const n = r.matches.length;
+  $('re-count').textContent = n
+    ? (T('匹配 ' + n + (r.truncated ? '+' : '') + ' 处', n + (r.truncated ? '+' : '') + ' match' + (n === 1 ? '' : 'es')) + (r.truncated ? T('（只列前 1000 处）', ' (first 1000 listed)') : ''))
+    : T('没有匹配', 'No match');
+  $('re-count').className = n ? 'info ok' : 'info';
+
+  // highlighted preview (alternating colours so neighbours stay apart; | marks an empty match)
+  if (text.length <= 200000) {
+    show('re-preview', true);
+    const segs = CORE.reHighlight(text, r.matches, 1000);
+    for (const seg of segs) {
+      if (seg.zw) { const z = el('span', 'zw'); z.title = T('零宽匹配', 'empty match'); preview.appendChild(z); }
+      else if (seg.hit) preview.appendChild(el('mark', seg.n % 2 ? 'alt' : '', seg.text));
+      else preview.appendChild(document.createTextNode(seg.text));
+    }
+  }
+
+  // match list
+  const LIMIT = 300;
+  const frag = document.createDocumentFragment();
+  r.matches.slice(0, LIMIT).forEach(function (m, i) {
+    const li = el('li');
+    li.appendChild(el('span', 'm-index', '#' + (i + 1) + ' [' + m.index + ', ' + m.end + ')'));
+    li.appendChild(el('span', 'm-text', m.text === '' ? T('（空）', '(empty)') : JSON.stringify(m.text)));
+    m.groups.forEach(function (g, gi) {
+      const gs = el('span', 'm-group');
+      gs.appendChild(el('b', null, '$' + (gi + 1)));
+      let t = '=' + (g === null ? '∅' : JSON.stringify(g));
+      if (m.indices && m.indices[gi + 1]) t += ' [' + m.indices[gi + 1][0] + ', ' + m.indices[gi + 1][1] + ')';
+      gs.appendChild(document.createTextNode(t));
+      li.appendChild(gs);
+    });
+    if (m.named) m.named.forEach(function (p) {
+      const gs = el('span', 'm-group');
+      gs.appendChild(el('b', null, '<' + p[0] + '>'));
+      gs.appendChild(document.createTextNode('=' + (p[1] === null ? '∅' : JSON.stringify(p[1]))));
+      li.appendChild(gs);
+    });
+    frag.appendChild(li);
+  });
+  if (n > LIMIT) frag.appendChild(el('li', null, T('……还有 ' + (n - LIMIT) + ' 处未列出', '… ' + (n - LIMIT) + ' more')));
+  matchesEl.appendChild(frag);
+
+  // replacement preview: shown once there is something to replace, or the field was touched
+  const repl = $('re-repl').value;
+  if (!r.global && n) $('re-repl-note').textContent = T('未开 g，只替换第一处', 'no g flag: only the first match is replaced');
+  if (n && (repl !== '' || document.activeElement === $('re-repl'))) {
+    const rr = CORE.reReplace(pat, flags, text, repl);
+    if (rr.ok) {
+      replOut.textContent = rr.result;
+      $('re-repl-info').textContent = T('替换了 ' + (r.global ? n + (r.truncated ? '+' : '') : 1) + ' 处', (r.global ? n + (r.truncated ? '+' : '') : 1) + ' replaced') + (repl === '' ? T('（删除）', ' (deleted)') : '');
+      show('re-repl-out', true);
+      show('re-repl-head', true);
+    }
+  }
+}
+
+function onPatternInput() {
+  const lit = CORE.parseRegexLiteral($('re-pattern').value);
+  if (lit) {
+    $('re-pattern').value = lit.pattern;
+    $('re-flags').value = lit.flags;
+    syncFlagButtons();
+  }
+  $('re-preset').value = '0';
+  scheduleRe();
+}
+
+/* ==========================================================================
+ * Timestamp tab
+ * ========================================================================== */
+function tickNow() {
+  const now = Date.now();
+  $('ts-now-s').textContent = String(Math.floor(now / 1000));
+  $('ts-now-ms').textContent = String(now);
+  $('ts-now-date').textContent = CORE.fmtLocal(now) + ' ' + CORE.weekday(now, state.zh);
+  let zone = '';
+  try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  $('ts-tz').textContent = (zone ? zone + ' · ' : '') + CORE.fmtOffset(now);
+}
+
+function row(label, value, note, noteCls) {
+  const r = el('div', 'rrow');
+  r.appendChild(el('span', 'rl', label));
+  const v = el('span', 'rval', value);
+  v.title = T('点击复制', 'Click to copy');
+  v.tabIndex = 0;
+  v.setAttribute('role', 'button');
+  v.addEventListener('click', function () { copyText(value); });
+  v.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); copyText(value); } });
+  r.appendChild(v);
+  if (note) r.appendChild(el('span', 'rnote' + (noteCls ? ' ' + noteCls : ''), note));
+  return r;
+}
+function plainRow(label, value, cls) {
+  const r = el('div', 'rrow');
+  r.appendChild(el('span', 'rl', label));
+  r.appendChild(el('span', 'rval plain' + (cls ? ' ' + cls : ''), value));
+  return r;
+}
+
+const UNIT_NAME = { s: ['秒', 'seconds'], ms: ['毫秒', 'milliseconds'], us: ['微秒', 'microseconds'], ns: ['纳秒', 'nanoseconds'] };
+
+function renderTsInput() {
+  const box = $('ts-result');
+  box.textContent = '';
+  const raw = $('ts-input').value.trim();
+  show('ts-empty', !raw);
+  if (!raw) {
+    $('ts-empty').textContent = T('输入时间戳自动识别单位：≤11 位按秒，12–14 位按毫秒，15–17 位按微秒，更长按纳秒；负数表示 1970 年以前。也可以直接输入日期。', 'Units are guessed by size: up to 11 digits = seconds, 12–14 = ms, 15–17 = µs, longer = ns; negative means before 1970. A date string works too.');
+    return;
+  }
+  const r = CORE.parseTsInput(raw, state.tsUnit);
+  if (!r.ok) {
+    const msg = r.error === 'range'
+      ? T('超出 JavaScript 日期范围（±8.64e15 毫秒，约 ±27.5 万年）', 'Outside the JavaScript date range (±8.64e15 ms, about ±275,000 years)')
+      : T('无法识别：请输入时间戳（可带负号、小数）或日期字符串', 'Unrecognized — enter a timestamp (sign and decimals allowed) or a date string');
+    box.appendChild(plainRow(T('结果', 'Result'), msg, 'bad'));
+    return;
+  }
+  const now = Date.now();
+  const ms = r.ms;
+  const subMs = ms !== Math.floor(ms);
+  let how;
+  if (r.unit === 'date') how = r.note === 'utcDate' ? T('按日期解析（只有日期时按 UTC 零点）', 'read as a date (date-only means UTC midnight)')
+    : r.note === 'localTime' ? T('按日期解析（未写时区，按本地时间）', 'read as a date (no zone given: local time)') : T('按日期解析', 'read as a date');
+  else how = T('按' + UNIT_NAME[r.unit][0] + '解析', 'read as ' + UNIT_NAME[r.unit][1]) + (r.auto ? T('（自动）', ' (auto)') : '');
+  box.appendChild(row(T('本地时间', 'Local'), CORE.fmtLocal(ms, subMs || r.unit !== 's') + ' ' + CORE.weekday(ms, state.zh), CORE.fmtOffset(ms)));
+  box.appendChild(row('UTC', CORE.fmtUTC(ms, subMs || r.unit !== 's')));
+  box.appendChild(row('ISO 8601', new Date(ms).toISOString()));
+  box.appendChild(row('RFC 2822', new Date(ms).toUTCString()));
+  box.appendChild(row(T('秒', 'Seconds'), String(Math.floor(ms / 1000))));
+  box.appendChild(row(T('毫秒', 'Milliseconds'), String(Math.floor(ms))));
+  box.appendChild(row(T('相对现在', 'Relative'), CORE.relTime(ms, now, state.zh)));
+  box.appendChild(plainRow(T('识别方式', 'Parsed as'), how));
+}
+
+function renderDtInput() {
+  const box = $('ts-dt-result');
+  box.textContent = '';
+  const raw = $('ts-dt').value;
+  if (!raw) return;
+  const utc = $('ts-dt-utc').checked;
+  const ms = CORE.fromLocalInput(raw, utc);
+  if (isNaN(ms)) {
+    box.appendChild(plainRow(T('结果', 'Result'), T('无法识别的日期时间', 'Unreadable date/time'), 'bad'));
+    return;
+  }
+  box.appendChild(row(T('秒', 'Seconds'), String(Math.floor(ms / 1000))));
+  box.appendChild(row(T('毫秒', 'Milliseconds'), String(ms)));
+  box.appendChild(row('ISO 8601', new Date(ms).toISOString()));
+  box.appendChild(row(utc ? T('本地时间', 'Local') : 'UTC', utc ? CORE.fmtLocal(ms) + ' ' + CORE.weekday(ms, state.zh) : CORE.fmtUTC(ms), utc ? CORE.fmtOffset(ms) : null));
+  box.appendChild(row(T('相对现在', 'Relative'), CORE.relTime(ms, Date.now(), state.zh)));
+}
+
+/* ==========================================================================
+ * Encode / decode tab
+ * ========================================================================== */
+function showOut(prefix, value, error) {
+  const out = $(prefix + '-out'), err = $(prefix + '-err');
+  if (error) {
+    err.textContent = error;
+    err.hidden = false;
+    out.hidden = true;
+    out.textContent = '';
+  } else {
+    err.hidden = true;
+    out.hidden = value === null;
+    out.textContent = value === null ? '' : value;
+  }
+  const has = !error && value !== null && value !== '';
+  show(prefix + '-copy', has);
+  if ($(prefix + '-use')) show(prefix + '-use', has && !(prefix === 'b64' && state.b64Binary));
+}
+
+function doB64(encode) {
+  const input = $('b64-in').value;
+  state.b64Last = encode;
+  state.b64Binary = false;
+  $('b64-info').textContent = '';
+  if (!input) { showOut('b64', null, null); return; }
+  if (encode) {
+    const out = CORE.b64Encode(input, $('b64-url').checked);
+    showOut('b64', out, null);
+    $('b64-info').textContent = CORE.utf8(input).length + ' B → ' + out.length + ' ' + T('字符', 'chars');
+    return;
+  }
+  const r = CORE.b64Decode(input);
+  if (!r.ok) { showOut('b64', null, T('不是有效的 Base64（只允许 A–Z a–z 0–9 + / - _ 和结尾的 =）', 'Not valid Base64 (only A–Z a–z 0–9 + / - _ and trailing = are allowed)')); return; }
+  if (r.binary) {
+    state.b64Binary = true;
+    showOut('b64', r.hex + (r.cut ? '\n…' : ''), null);
+    $('b64-info').textContent = T('不是 UTF-8 文本，按十六进制显示 · ', 'not UTF-8 text, shown as hex · ') + r.size + ' B';
+    return;
+  }
+  showOut('b64', r.text, null);
+  $('b64-info').textContent = r.size + ' B UTF-8';
+}
+
+function doUrl(encode) {
+  const input = $('url-in').value;
+  state.urlLast = encode ? 'enc' : 'dec';
+  show('url-parsed', false);
+  if (!input) { showOut('url', null, null); return; }
+  if (encode) {
+    const r = CORE.urlEncode(input, state.urlMode);
+    if (r.ok) showOut('url', r.text, null);
+    else showOut('url', null, T('含有不成对的代理字符，无法编码', 'Contains a lone surrogate and cannot be encoded'));
+  } else {
+    const r = CORE.urlDecode(input, $('url-plus').checked, state.urlMode);
+    if (r.ok) showOut('url', r.text, null);
+    else showOut('url', null, T('含有无效的 % 转义序列', 'Contains an invalid % escape'));
+  }
+}
+
+function doUrlParse() {
+  const input = $('url-in').value;
+  state.urlLast = 'parse';
+  showOut('url', null, null);
+  show('url-parsed', false);
+  if (!input.trim()) return;
+  const r = CORE.parseUrl(input);
+  if (!r.ok) { showOut('url', null, T('不像 URL 或查询串（例如 https://a.com/p?x=1 或 x=1&y=2）', 'Not a URL or query string (e.g. https://a.com/p?x=1 or x=1&y=2)')); return; }
+  const parts = $('url-parts');
+  parts.textContent = '';
+  if (r.parts) {
+    const P = r.parts;
+    const items = [
+      [T('协议', 'Protocol'), P.protocol], [T('用户', 'User'), P.username], [T('密码', 'Password'), P.password],
+      [T('主机', 'Host'), P.host], [T('端口', 'Port'), P.port], [T('路径', 'Path'), safeDecode(P.pathname)],
+      [T('查询串', 'Query'), P.search], [T('锚点', 'Hash'), safeDecode(P.hash)], ['Origin', P.origin]
+    ];
+    for (const it of items) if (it[1]) parts.appendChild(row(it[0], it[1]));
+  }
+  const tbl = $('url-q');
+  tbl.textContent = '';
+  state.urlParams = r.params;
+  if (!r.params.length) {
+    const tr = el('tr');
+    const td = el('td', null, T('没有查询参数', 'No query parameters'));
+    td.colSpan = 2;
+    td.style.color = 'var(--k-mfg)';
+    tr.appendChild(td);
+    tbl.appendChild(tr);
+  } else {
+    const head = el('tr');
+    head.appendChild(el('th', null, T('参数（' + r.params.length + '）', 'Key (' + r.params.length + ')')));
+    head.appendChild(el('th', null, T('值（已解码）', 'Value (decoded)')));
+    tbl.appendChild(head);
+    for (const p of r.params) {
+      const tr = el('tr');
+      tr.appendChild(el('td', 'k', p[0]));
+      const td = el('td', null, p[1]);
+      td.title = T('点击复制', 'Click to copy');
+      td.style.cursor = 'pointer';
+      td.addEventListener('click', function () { copyText(p[1]); });
+      tr.appendChild(td);
+      tbl.appendChild(tr);
+    }
+  }
+  show('url-q-copy', r.params.length > 0);
+  show('url-parsed', true);
+}
+function safeDecode(s) { try { return decodeURIComponent(s); } catch (e) { return s; } }
+
+const JWT_ERR = {
+  jwe: ['这是 JWE（5 段，加密的 JWT），无法在本地解码', 'This is a JWE (5 parts, encrypted) and cannot be decoded locally'],
+  shape: ['不是 JWT：应为 header.payload.signature 三段', 'Not a JWT: expected header.payload.signature'],
+  base64: ['header 或 payload 不是有效的 base64url', 'The header or payload is not valid base64url'],
+  utf8: ['header 或 payload 解码后不是 UTF-8 文本', 'The header or payload is not UTF-8 text'],
+  json: ['header 或 payload 不是 JSON', 'The header or payload is not JSON']
+};
+
+function doJwt() {
+  const raw = $('jwt-in').value;
+  const claims = $('jwt-claims');
+  $('jwt-status').textContent = '';
+  $('jwt-status').className = 'info';
+  claims.textContent = '';
+  if (!raw.trim()) { show('jwt-err', false); show('jwt-out', false); return; }
+  const r = CORE.jwtDecode(raw);
+  if (!r.ok) {
+    const m = JWT_ERR[r.error] || JWT_ERR.shape;
+    $('jwt-err').textContent = T(m[0], m[1]);
+    show('jwt-err', true);
+    show('jwt-out', false);
+    return;
+  }
+  show('jwt-err', false);
+  show('jwt-out', true);
+  $('jwt-header').textContent = CORE.jsonPretty(r.header);
+  $('jwt-payload').textContent = CORE.jsonPretty(r.payload);
+  const now = Date.now();
+  const alg = r.header && typeof r.header.alg === 'string' ? r.header.alg : '';
+  if (alg) {
+    $('jwt-status').textContent = 'alg: ' + alg + (alg.toLowerCase() === 'none' ? T(' ⚠ 未签名', ' ⚠ unsigned') : '');
+    if (alg.toLowerCase() === 'none') $('jwt-status').className = 'info bad';
+  }
+  const p = r.payload && typeof r.payload === 'object' ? r.payload : {};
+  const secToMs = function (v) { return typeof v === 'number' && isFinite(v) && Math.abs(v * 1000) <= 8.64e15 ? v * 1000 : null; };
+  const iat = secToMs(p.iat), nbf = secToMs(p.nbf), exp = secToMs(p.exp);
+  if (exp !== null) {
+    const expired = exp <= now;
+    claims.appendChild(row(T('exp 过期', 'exp'), CORE.fmtLocal(exp), expired ? T('已过期 · ', 'expired · ') + CORE.relTime(exp, now, state.zh) : T('有效 · ', 'valid · ') + CORE.relTime(exp, now, state.zh) + T('过期', ''), expired ? 'bad' : 'ok'));
+  }
+  if (nbf !== null) claims.appendChild(row(T('nbf 生效', 'nbf'), CORE.fmtLocal(nbf), nbf > now ? T('尚未生效 · ', 'not yet valid · ') + CORE.relTime(nbf, now, state.zh) : null, nbf > now ? 'warn' : null));
+  if (iat !== null) claims.appendChild(row(T('iat 签发', 'iat'), CORE.fmtLocal(iat), CORE.relTime(iat, now, state.zh) + (iat > now + 60000 ? T(' ⚠ 在未来', ' ⚠ in the future') : ''), iat > now + 60000 ? 'warn' : null));
+  if (iat !== null && exp !== null && exp > iat) claims.appendChild(plainRow(T('有效期', 'Lifetime'), CORE.relTime(exp, iat, state.zh).replace(/后$|^in /, '')));
+  for (const k of ['iss', 'sub', 'aud']) if (p[k] !== undefined) claims.appendChild(row(k, typeof p[k] === 'string' ? p[k] : JSON.stringify(p[k])));
+  if (r.sigBytes >= 0) claims.appendChild(plainRow(T('签名', 'Signature'), r.sigBytes ? r.sigBytes + ' B' : T('（空）', '(empty)')));
+}
+
+/* ==========================================================================
+ * Text tab: hash, case, escape, UUID
+ * ========================================================================== */
+function scheduleHash() {
+  clearTimeout(state.hashTimer);
+  state.hashTimer = setTimeout(runHash, 150);
+}
+
+function fmtDigest(bytes) {
+  if (state.hashFmt === 'b64') return CORE.bytesToB64(bytes);
+  const h = CORE.bytesToHex(bytes);
+  return state.hashFmt === 'HEX' ? h.toUpperCase() : h;
+}
+
+async function subtleDigest(alg, key, msg) {
+  const S = window.crypto && window.crypto.subtle;
+  if (!S) return null;
+  try {
+    if (key) {
+      const k = await S.importKey('raw', key, { name: 'HMAC', hash: alg }, false, ['sign']);
+      return new Uint8Array(await S.sign('HMAC', k, msg));
+    }
+    return new Uint8Array(await S.digest(alg, msg));
+  } catch (e) { return null; }
+}
+
+async function runHash() {
+  const seq = ++state.hashSeq;
+  const text = $('hash-in').value;
+  const keyText = $('hash-key').value;
+  const out = $('hash-out');
+  const st = CORE.textStats(text);
+  $('hash-stats').textContent = !text ? '' : T(st.chars + ' 字符 · ' + st.bytes + ' 字节（UTF-8）· ' + st.lines + ' 行', st.chars + ' chars · ' + st.bytes + ' bytes (UTF-8) · ' + st.lines + (st.lines === 1 ? ' line' : ' lines'));
+  if (!text && !keyText) { out.textContent = ''; return; }
+  const msg = CORE.utf8(text);
+  const key = keyText ? CORE.utf8(keyText) : null;
+  const pre = key ? 'HMAC-' : '';
+  const results = [];
+  results.push([pre + 'MD5', key ? CORE.hmac(CORE.md5, key, msg) : CORE.md5(msg)]);
+  // SHA-* through crypto.subtle; SHA-1 / SHA-256 fall back to the bundled code when it is missing.
+  const s1 = await subtleDigest('SHA-1', key, msg);
+  const s256 = await subtleDigest('SHA-256', key, msg);
+  const s512 = await subtleDigest('SHA-512', key, msg);
+  if (seq !== state.hashSeq) return;
+  results.push([pre + 'SHA-1', s1 || (key ? CORE.hmac(CORE.sha1, key, msg) : CORE.sha1(msg))]);
+  results.push([pre + 'SHA-256', s256 || (key ? CORE.hmac(CORE.sha256, key, msg) : CORE.sha256(msg))]);
+  results.push([pre + 'SHA-512', s512]);
+  out.textContent = '';
+  for (const r of results) {
+    if (r[1]) out.appendChild(row(r[0], fmtDigest(r[1])));
+    else out.appendChild(plainRow(r[0], T('此环境没有 crypto.subtle，无法计算', 'crypto.subtle is not available here'), 'bad'));
+  }
+}
+
+const CASE_KINDS = [
+  ['camel', 'camelCase'], ['pascal', 'PascalCase'], ['snake', 'snake_case'], ['constant', 'CONSTANT_CASE'],
+  ['kebab', 'kebab-case'], ['dot', 'dot.case'], ['title', 'Title Case'], ['sentence', 'Sentence case'],
+  ['lower', 'lower'], ['upper', 'UPPER']
+];
+function renderCase() {
+  const box = $('case-out');
+  box.textContent = '';
+  const v = $('case-in').value;
+  if (!v.trim()) return;
+  for (const k of CASE_KINDS) box.appendChild(row(k[1], CORE.convertCase(v, k[0])));
+}
+
+function doEsc(encode) {
+  const v = $('esc-in').value;
+  state.escLast = encode;
+  if (!v) { showOut('esc', null, null); return; }
+  const k = state.escKind;
+  if (encode) {
+    showOut('esc', k === 'json' ? CORE.jsonEscape(v) : k === 'html' ? CORE.htmlEscape(v) : CORE.unicodeEscape(v), null);
+    return;
+  }
+  if (k === 'json') {
+    const r = CORE.jsonUnescape(v);
+    if (r.ok) showOut('esc', r.text, null);
+    else showOut('esc', null, T('不是有效的 JSON 字符串转义（检查 \\ 后面的字符）', 'Not a valid JSON string escape (check what follows each \\)'));
+  } else showOut('esc', k === 'html' ? CORE.htmlUnescape(v) : CORE.unicodeUnescape(v), null);
+}
+
+function genUuids() {
+  const n = Number($('uuid-count').value) || 1;
+  const upper = $('uuid-upper').checked, nodash = $('uuid-nodash').checked;
+  const list = [];
+  for (let i = 0; i < n; i++) {
+    let u = state.uuidVer === '7' ? CORE.uuid7() : CORE.uuid4();
+    if (nodash) u = u.replace(/-/g, '');
+    if (upper) u = u.toUpperCase();
+    list.push(u);
+  }
+  $('uuid-out').textContent = list.join('\n');
+}
+function renderUuidNote() {
+  $('uuid-note').textContent = state.uuidVer === '7'
+    ? T('v7：前 48 位是毫秒时间戳，可按生成时间排序', 'v7: the first 48 bits are a ms timestamp, so they sort by creation time')
+    : T('v4：122 位随机数（crypto.getRandomValues）', 'v4: 122 random bits (crypto.getRandomValues)');
+}
+
+/* ==========================================================================
+ * Wiring
+ * ========================================================================== */
+function isMod(ev) { return (ev.metaKey || ev.ctrlKey) && ev.key === 'Enter'; }
+
+function wire() {
+  const tabs = $('tabs');
+  tabs.addEventListener('click', function (ev) {
+    const b = ev.target.closest('.tab');
+    if (b) setTab(b.dataset.t);
+  });
+  tabs.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft' && ev.key !== 'Home' && ev.key !== 'End') return;
+    ev.preventDefault();
+    let i = TABS.indexOf(state.tab);
+    if (ev.key === 'ArrowRight') i = (i + 1) % TABS.length;
+    else if (ev.key === 'ArrowLeft') i = (i + TABS.length - 1) % TABS.length;
+    else if (ev.key === 'Home') i = 0;
+    else i = TABS.length - 1;
+    setTab(TABS[i]);
+    $('tb-' + TABS[i]).focus();
+  });
+
+  // inputs that are remembered
+  for (const id of SAVED_FIELDS) $(id).addEventListener('input', scheduleSave);
+
+  // JSON format
+  $('jm-format').addEventListener('click', function () { setJMode('format'); });
+  $('jm-diff').addEventListener('click', function () { setJMode('diff'); });
+  $('j-fmt').addEventListener('click', function () { doJson('fmt'); });
+  $('j-min').addEventListener('click', function () { doJson('min'); });
+  $('j-sort').addEventListener('click', function () { doJson('sort'); });
+  onSeg('j-indent', function (v) {
+    state.indent = v;
+    syncSeg('j-indent', v);
+    if (state.jsonOut && state.lastJsonMode !== 'min') doJson(state.lastJsonMode || 'fmt');
+    scheduleSave();
+  });
+  $('json-in').addEventListener('keydown', function (ev) { if (isMod(ev)) { ev.preventDefault(); doJson(state.lastJsonMode || 'fmt'); } });
+  $('j-clear').addEventListener('click', function () {
+    $('json-in').value = '';
+    state.lastJsonMode = '';
+    renderJsonEmpty();
+    $('json-in').focus();
+    scheduleSave();
+  });
+  $('j-copy').addEventListener('click', function () { copyText(state.jsonOut); });
+  $('j-send').addEventListener('click', function () { sendToComposer(state.jsonOut, 'json'); });
+  $('j-use').addEventListener('click', function () {
+    if (!state.jsonOut) return;
+    $('json-in').value = state.jsonOut;
+    scheduleSave();
+    toast(T('已放回输入框', 'Moved to the input'));
+  });
+  $('j-inner').addEventListener('click', function () {
+    const inner = CORE.innerJson(state.jsonValue);
+    if (!inner) return;
+    $('json-in').value = CORE.jsonPretty(inner.value, state.indent);
+    doJson('fmt');
+  });
+
+  // JSON diff
+  $('d-run').addEventListener('click', runDiff);
+  for (const id of ['diff-a', 'diff-b']) $(id).addEventListener('keydown', function (ev) { if (isMod(ev)) { ev.preventDefault(); runDiff(); } });
+  $('d-swap').addEventListener('click', function () {
+    const a = $('diff-a').value;
+    $('diff-a').value = $('diff-b').value;
+    $('diff-b').value = a;
+    if ($('diff-a').value.trim() || $('diff-b').value.trim()) runDiff();
+    scheduleSave();
+  });
+  $('d-clear').addEventListener('click', function () {
+    $('diff-a').value = '';
+    $('diff-b').value = '';
+    renderDiffEmpty();
+    scheduleSave();
+  });
+  $('d-copy').addEventListener('click', function () { copyText(state.diffText); });
+  $('d-send').addEventListener('click', function () { sendToComposer(state.diffText, 'diff'); });
+
+  // Regex
+  $('re-pattern').addEventListener('input', onPatternInput);
+  $('re-flags').addEventListener('input', function () { syncFlagButtons(); scheduleRe(); });
+  $('re-text').addEventListener('input', scheduleRe);
+  $('re-repl').addEventListener('input', scheduleRe);
+  $('re-repl').addEventListener('focus', function () { if (!$('re-repl').value) runRe(); });
+  $('re-flagbtns').addEventListener('click', function (ev) {
+    const b = ev.target.closest('.flag');
+    if (b) toggleFlag(b.dataset.f);
+  });
+  $('re-preset').addEventListener('change', function () {
+    const p = RE_PRESETS[Number($('re-preset').value)];
+    if (!p || !p[0]) return;
+    $('re-pattern').value = p[0];
+    $('re-flags').value = p[3];
+    syncFlagButtons();
+    runRe();
+    scheduleSave();
+  });
+  $('re-repl-copy').addEventListener('click', function () { copyText($('re-repl-out').textContent); });
+
+  // Timestamp
+  const copyBox = function (id, fn) {
+    $(id).addEventListener('click', function () { copyText(fn()); });
+    $(id).addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); copyText(fn()); } });
+  };
+  copyBox('ts-now-sbox', function () { return String(Math.floor(Date.now() / 1000)); });
+  copyBox('ts-now-msbox', function () { return String(Date.now()); });
+  copyBox('ts-now-isobox', function () { return new Date().toISOString(); });
+  $('ts-input').addEventListener('input', renderTsInput);
+  onSeg('ts-unit', function (v) { state.tsUnit = v; syncSeg('ts-unit', v); renderTsInput(); scheduleSave(); });
+  $('ts-now-fill').addEventListener('click', function () {
+    const v = state.tsUnit === 'ms' ? String(Date.now()) : state.tsUnit === 'us' ? String(Date.now() * 1000) : state.tsUnit === 'ns' ? String(BigInt(Date.now()) * 1000000n) : String(Math.floor(Date.now() / 1000));
+    $('ts-input').value = v;
+    renderTsInput();
+    scheduleSave();
+  });
+  $('ts-dt').addEventListener('input', renderDtInput);
+  $('ts-dt').addEventListener('change', function () { renderDtInput(); scheduleSave(); });
+  $('ts-dt-utc').addEventListener('change', function () { renderDtInput(); scheduleSave(); });
+  $('ts-dt-now').addEventListener('click', function () {
+    const now = Date.now();
+    $('ts-dt').value = $('ts-dt-utc').checked ? new Date(now).toISOString().slice(0, 19) : CORE.fmtLocalInput(now);
+    renderDtInput();
+    scheduleSave();
+  });
+
+  // Encode / decode
+  $('b64-enc').addEventListener('click', function () { doB64(true); });
+  $('b64-dec').addEventListener('click', function () { doB64(false); });
+  $('b64-url').addEventListener('change', function () { scheduleSave(); });
+  $('url-enc').addEventListener('click', function () { doUrl(true); });
+  $('url-dec').addEventListener('click', function () { doUrl(false); });
+  $('url-parse').addEventListener('click', doUrlParse);
+  onSeg('url-mode', function (v) { state.urlMode = v; syncSeg('url-mode', v); scheduleSave(); });
+  $('url-plus').addEventListener('change', scheduleSave);
+  $('url-q-copy').addEventListener('click', function () { copyText(JSON.stringify(CORE.paramsToObject(state.urlParams || []), null, 2)); });
+  $('jwt-in').addEventListener('input', doJwt);
+  $('jwt-h-copy').addEventListener('click', function () { copyText($('jwt-header').textContent); });
+  $('jwt-p-copy').addEventListener('click', function () { copyText($('jwt-payload').textContent); });
+  for (const id of ['b64', 'url', 'esc']) {
+    $(id + '-copy').addEventListener('click', function () { if (!$(id + '-out').hidden) copyText($(id + '-out').textContent); });
+    $(id + '-use').addEventListener('click', function () {
+      if ($(id + '-out').hidden) return;
+      $(id + '-in').value = $(id + '-out').textContent;
+      showOut(id, null, null);
+      state[id + 'Last'] = undefined;
+      if (id === 'b64') $('b64-info').textContent = '';
+      $(id + '-in').focus();
+    });
+  }
+
+  // Text
+  $('hash-in').addEventListener('input', scheduleHash);
+  $('hash-key').addEventListener('input', scheduleHash);
+  onSeg('hash-fmt', function (v) { state.hashFmt = v; syncSeg('hash-fmt', v); runHash(); scheduleSave(); });
+  $('case-in').addEventListener('input', renderCase);
+  onSeg('esc-kind', function (v) { state.escKind = v; syncSeg('esc-kind', v); showOut('esc', null, null); scheduleSave(); });
+  $('esc-enc').addEventListener('click', function () { doEsc(true); });
+  $('esc-dec').addEventListener('click', function () { doEsc(false); });
+  onSeg('uuid-ver', function (v) { state.uuidVer = v; syncSeg('uuid-ver', v); renderUuidNote(); genUuids(); scheduleSave(); });
+  for (const id of ['uuid-count', 'uuid-upper', 'uuid-nodash']) $(id).addEventListener('change', function () { genUuids(); scheduleSave(); });
+  $('uuid-gen').addEventListener('click', genUuids);
+  $('uuid-copy').addEventListener('click', function () { copyText($('uuid-out').textContent); });
+
+  // keep the last edits when the page goes away
+  window.addEventListener('pagehide', saveNow);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') saveNow(); });
+}
+
+/* ==========================================================================
+ * Boot
+ * ========================================================================== */
+function readLocale(given) {
+  let loc = typeof given === 'string' && given ? given : '';
+  if (!loc) { try { loc = (space.ui.locale && space.ui.locale()) || ''; } catch (e) { loc = ''; } }
+  if (!loc) loc = navigator.language || 'en';
+  return String(loc).toLowerCase().indexOf('zh') === 0;
+}
+
+function boot() {
+  if (!window.space || !window.space.ui) {
+    document.body.textContent = 'Dev Kit runs inside Mira as a plugin page. · 开发小工具需要在 Mira 中以插件页面打开。';
+    return;
+  }
+  state.zh = readLocale();
+  wire();
+  renderChrome();
+  syncSegs();
+  setTab('json');
+  setJMode('format');
+  renderJsonEmpty();
+  renderDiffEmpty();
+  runRe();
+  renderTsInput();
+  genUuids();
+  runHash();
+  tickNow();
+  setInterval(function () { if (state.tab === 'ts' && document.visibilityState !== 'hidden') tickNow(); }, 1000);
+  try {
+    if (space.ui.onLocale) {
+      space.ui.onLocale(function (loc) {
+        const zh = readLocale(loc);
+        if (zh === state.zh) return;
+        state.zh = zh;
+        renderChrome();
+        syncSegs();
+        tickNow();
+        rerunAll();
+      });
+    }
+  } catch (e) {}
+  loadSaved();
+}
+
+boot();
+</script>
+</body>
+</html>

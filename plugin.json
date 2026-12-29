@@ -1,0 +1,31 @@
+{
+  "name": "dev-kit",
+  "version": "0.2.0",
+  "description": "Offline developer toolbox for Mira: JSON format / validate / diff, regex tester with highlight and replace preview, timestamp conversion (s/ms/µs/ns), Base64 / URL / JWT decoding, URL parser, MD5 / SHA / HMAC hashes, case and escape converters, UUID v4 / v7.",
+  "extensions": {
+    "pro.mira": {
+      "apiVersion": 1,
+      "displayName": "Dev Kit",
+      "displayNameZh": "开发小工具",
+      "descriptionZh": "离线开发小工具：JSON 格式化 / 校验 / 对比、正则测试（高亮与替换预览）、时间戳互转（秒/毫秒/微秒/纳秒）、Base64 / URL / JWT 解码、URL 解析、MD5 / SHA / HMAC 哈希、命名与转义转换、UUID v4 / v7。",
+      "category": "development",
+      "permissions": [],
+      "icon": "pro.mira/assets/icon.png",
+      "cover": "pro.mira/assets/cover.png",
+      "contributes": {
+        "apps": [
+          {
+            "id": "kit",
+            "title": "Dev Kit",
+            "titleZh": "开发小工具",
+            "ui": "pro.mira/ui/kit.html",
+            "surfaces": [
+              "desktop",
+              "web"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
