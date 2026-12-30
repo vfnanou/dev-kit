@@ -1428,11 +1428,15 @@ function sendToComposer(text, lang) {
     toast(T('这个版本的 Mira 还不支持填入输入框', 'This Mira cannot fill the composer yet'));
     return;
   }
-  if (text.length > 48000) { toast(T('内容太长（超过 48000 字符），未填入输入框', 'Too long (over 48,000 characters) to fill the composer')); return; }
+  if (text.length > 31900) { toast(T('内容太长（超过 31900 字符），未填入输入框', 'Too long (over 31,900 characters) to fill the composer')); return; } // Mira cuts a fill at 32,000
   const body = '```' + (lang || '') + '\n' + text.replace(/\n+$/, '') + '\n```\n';
   let p;
   try { p = space.ui.fillComposer(body, { mode: 'append' }); } catch (e) { composerFailed(e); return; }
-  Promise.resolve(p).then(function () { toast(T('已追加到输入框', 'Added to the composer')); }, composerFailed);
+  Promise.resolve(p).then(function (r) {
+    // Mira 0.0.941+ answers { ok: false, code } when nothing was filled in; older versions answer nothing.
+    if (r && r.ok === false) composerFailed({ code: r.code, message: T('请先打开一个会话或聊天', 'open a session or chat first') });
+    else toast(T('已追加到输入框', 'Added to the composer'));
+  }, composerFailed);
 }
 function composerFailed(e) {
   const code = e && e.code;
