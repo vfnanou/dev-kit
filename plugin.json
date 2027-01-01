@@ -1,17 +1,22 @@
 {
   "name": "dev-kit",
-  "version": "0.2.0",
-  "description": "Offline developer toolbox for Mira: JSON format / validate / diff, regex tester with highlight and replace preview, timestamp conversion (s/ms/µs/ns), Base64 / URL / JWT decoding, URL parser, MD5 / SHA / HMAC hashes, case and escape converters, UUID v4 / v7.",
+  "version": "0.3.0",
+  "description": "Offline developer toolbox for Mira, for you and your agents: JSON format / validate / diff, text diff with word-level changes, regex tester with ReDoS guard, cron explainer with next run times, color converter (HEX/RGB/HSL/OKLCH) with WCAG contrast, timestamps, Base64 / URL / JWT, hashes and HMAC, case and escape converters, UUID v4 / v7 — plus 8 agent tools so agents compute these instead of guessing.",
   "extensions": {
     "pro.mira": {
       "apiVersion": 1,
       "displayName": "Dev Kit",
       "displayNameZh": "开发小工具",
-      "descriptionZh": "离线开发小工具：JSON 格式化 / 校验 / 对比、正则测试（高亮与替换预览）、时间戳互转（秒/毫秒/微秒/纳秒）、Base64 / URL / JWT 解码、URL 解析、MD5 / SHA / HMAC 哈希、命名与转义转换、UUID v4 / v7。",
+      "descriptionZh": "离线开发小工具，人和智能体都能用：JSON 格式化 / 校验 / 对比、文本对比（逐行 + 行内逐词）、正则测试（防 ReDoS 卡死）、Cron 表达式解读与未来运行时间、颜色转换（HEX / RGB / HSL / OKLCH）与 WCAG 对比度、时间戳互转、Base64 / URL / JWT、哈希与 HMAC、命名与转义、UUID v4 / v7；另给智能体 8 个离线工具（JSON 校验、正则、JWT、哈希、编解码、Cron、时间戳、颜色），让它算准而不是猜。",
       "category": "development",
+      "engines": ">=0.0.931",
       "permissions": [],
       "icon": "pro.mira/assets/icon.png",
       "cover": "pro.mira/assets/cover.png",
+      "functions": {
+        "entry": "pro.mira/functions.js",
+        "timeoutSec": 15
+      },
       "contributes": {
         "apps": [
           {
@@ -23,6 +28,294 @@
               "desktop",
               "web"
             ]
+          }
+        ],
+        "tools": [
+          {
+            "name": "json_check",
+            "fn": "jsonCheck",
+            "description": "Validate, format, minify or key-sort JSON, or compare two JSON documents. Use this instead of eyeballing JSON: it reports the exact line and column of a syntax error with a plain reason (trailing comma, single quotes, comments, missing colon, unescaped newline, BOM…) plus the broken line and a caret, and on valid JSON it flags duplicate keys and integers above 2^53 that lose precision. Returns {valid, type, keys|items, depth, duplicate_keys?, unsafe_integers?, output?} or {valid:false, error:{line, col, reason (Chinese), reason_en, near, caret}}. With compare_with it adds a structural diff by JSON path (+ added, - removed, ~ changed; key order ignored). Offline.",
+            "input": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "description": "The JSON text to check."
+                },
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "validate",
+                    "format",
+                    "minify",
+                    "sort"
+                  ],
+                  "description": "validate (default) only checks; format pretty-prints; minify; sort = format with keys sorted."
+                },
+                "indent": {
+                  "type": "string",
+                  "enum": [
+                    "2",
+                    "4",
+                    "tab"
+                  ],
+                  "description": "Indent for format/sort: \"2\" (default), \"4\" or \"tab\"."
+                },
+                "compare_with": {
+                  "type": "string",
+                  "description": "Optional second JSON document: returns the differences from text to this one."
+                }
+              },
+              "required": [
+                "text"
+              ]
+            }
+          },
+          {
+            "name": "regex_test",
+            "fn": "regexTest",
+            "description": "Run a JavaScript regular expression against sample text and see exactly what it matches — use it to check a regex before putting it in code or answering, instead of guessing. Returns each match with [index, end), capture groups and named groups, an optional replacement preview ($1, $<name>, $&), and a Chinese explanation when the pattern does not compile. It statically detects catastrophic backtracking (nested quantifiers such as (a+)+ or (\\w+\\s?)*) and reports redos_risk instead of running such a pattern unless allow_risky is true. JS RegExp semantics (lookbehind, named groups, u/v/s/d flags). A /pattern/flags literal is accepted. All matches are listed even without g; text is capped at 200,000 characters. Offline.",
+            "input": {
+              "type": "object",
+              "properties": {
+                "pattern": {
+                  "type": "string",
+                  "description": "The regex source, e.g. (\\d{4})-(\\d{2}), or a whole /pattern/flags literal."
+                },
+                "flags": {
+                  "type": "string",
+                  "description": "Flags such as g, i, m, s, u, v, y, d (default none)."
+                },
+                "text": {
+                  "type": "string",
+                  "description": "The sample text to match against."
+                },
+                "replace": {
+                  "type": "string",
+                  "description": "Optional replacement string to preview String.prototype.replace with these flags."
+                },
+                "max_matches": {
+                  "type": "integer",
+                  "description": "How many matches to list (default 20, max 200)."
+                },
+                "allow_risky": {
+                  "type": "boolean",
+                  "description": "Run even when a ReDoS risk is detected (text is then cut to 2,000 characters)."
+                }
+              },
+              "required": [
+                "pattern",
+                "text"
+              ]
+            }
+          },
+          {
+            "name": "jwt_decode",
+            "fn": "jwtDecode",
+            "description": "Decode a JWT (JSON Web Token) locally and explain it: header, payload, alg (flags alg:none), and the exp / nbf / iat claims as UTC and local time with a relative time, whether it is expired or not yet valid, and its lifetime. Use it whenever someone pastes a token or asks why an auth token fails, instead of decoding base64 by hand. It NEVER verifies or creates signatures and never sends the token anywhere. A 'Bearer ' prefix is fine. Pass the user's IANA timezone when you know it.",
+            "input": {
+              "type": "object",
+              "properties": {
+                "token": {
+                  "type": "string",
+                  "description": "The JWT (header.payload.signature)."
+                },
+                "timezone": {
+                  "type": "string",
+                  "description": "IANA zone for local times, e.g. Asia/Shanghai (default: this computer's zone)."
+                }
+              },
+              "required": [
+                "token"
+              ]
+            }
+          },
+          {
+            "name": "hash",
+            "fn": "hash",
+            "description": "Compute MD5, SHA-1, SHA-256, SHA-384 or SHA-512 digests, or HMACs with a key, of a text exactly — never guess or recall a hash value. Input is UTF-8 text by default, or hex / base64 bytes; output is hex (default), HEX or base64. Returns {bytes, digests:{md5, sha256, …}} (keys hmac_* when a key is given). Offline.",
+            "input": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "description": "The input."
+                },
+                "algorithms": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "md5",
+                      "sha1",
+                      "sha256",
+                      "sha384",
+                      "sha512"
+                    ]
+                  },
+                  "description": "Which digests (default md5, sha1, sha256, sha512)."
+                },
+                "key": {
+                  "type": "string",
+                  "description": "Optional HMAC key: when given, HMACs are returned."
+                },
+                "key_encoding": {
+                  "type": "string",
+                  "enum": [
+                    "utf8",
+                    "hex",
+                    "base64"
+                  ],
+                  "description": "How key is written (default utf8)."
+                },
+                "input_encoding": {
+                  "type": "string",
+                  "enum": [
+                    "utf8",
+                    "hex",
+                    "base64"
+                  ],
+                  "description": "How text is written (default utf8)."
+                },
+                "encoding": {
+                  "type": "string",
+                  "enum": [
+                    "hex",
+                    "HEX",
+                    "base64"
+                  ],
+                  "description": "Output encoding (default hex)."
+                }
+              },
+              "required": [
+                "text"
+              ]
+            }
+          },
+          {
+            "name": "encode",
+            "fn": "encode",
+            "description": "Encode or decode text exactly: base64, base64url, url (encodeURIComponent), url_full (encodeURI), html entities, unicode (\\uXXXX escapes), json_string (JSON string escaping) or hex (UTF-8 bytes). Use it instead of converting by hand — hand-made Base64 and percent-encoding are usually wrong. Base64 decoding accepts standard or URL-safe input with or without padding; bytes that are not UTF-8 come back as hex with binary:true. Returns {output}. Offline.",
+            "input": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "description": "The text to encode, or the encoded text to decode."
+                },
+                "scheme": {
+                  "type": "string",
+                  "enum": [
+                    "base64",
+                    "base64url",
+                    "url",
+                    "url_full",
+                    "html",
+                    "unicode",
+                    "json_string",
+                    "hex"
+                  ],
+                  "description": "Which encoding (default base64)."
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "encode",
+                    "decode"
+                  ],
+                  "description": "encode (default) or decode."
+                },
+                "plus_as_space": {
+                  "type": "boolean",
+                  "description": "url decode only: treat + as a space (form encoding)."
+                }
+              },
+              "required": [
+                "text"
+              ]
+            }
+          },
+          {
+            "name": "cron_explain",
+            "fn": "cronExplain",
+            "description": "Explain a cron expression in Chinese and English and list its next run times — use it before writing, reviewing or answering about any crontab, CI schedule, Kubernetes CronJob, Spring @Scheduled or Quartz trigger, instead of working the schedule out in your head. Accepts 5 fields (minute hour day month weekday), 6 (seconds first) or Quartz 7 (plus year); *, lists, ranges, steps, names (JAN, MON), ?, L, W, #, and macros like @daily. Returns {valid, description_zh, description_en, fields, next[], warnings[]}: warnings cover crontab's day-OR-weekday rule, dates that never occur, and DST gaps. Errors say which field is wrong and why. Pass the user's IANA timezone (times are wall-clock in that zone; default this computer's).",
+            "input": {
+              "type": "object",
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "description": "The cron expression, e.g. */15 9-17 * * 1-5 or 0 0 12 ? * WED."
+                },
+                "timezone": {
+                  "type": "string",
+                  "description": "IANA zone the schedule runs in, e.g. Asia/Shanghai or UTC."
+                },
+                "count": {
+                  "type": "integer",
+                  "description": "How many next run times (default 10, max 50)."
+                },
+                "from": {
+                  "type": "string",
+                  "description": "Start listing after this instant (ISO date or Unix timestamp; default now)."
+                }
+              },
+              "required": [
+                "expression"
+              ]
+            }
+          },
+          {
+            "name": "time_convert",
+            "fn": "timeConvert",
+            "description": "Convert a Unix timestamp (seconds, ms, µs or ns — the unit is guessed from the digits unless given) or a date string into UTC ISO, a wall-clock time in an IANA timezone with weekday and offset, both epoch forms and a relative time; or 'now' for the current time. Use it for every timestamp ↔ date question or log line instead of mental arithmetic. A date without a zone (2027-01-01 09:00) is read in the given timezone. Returns {unix_s, unix_ms, iso_utc, local, timezone, relative, parsed_as}. Offline.",
+            "input": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "description": "A timestamp like 1700000000 / 1700000000123, a date like 2027-01-01T09:00:00Z or 2027-01-01 09:00, or now."
+                },
+                "unit": {
+                  "type": "string",
+                  "enum": [
+                    "auto",
+                    "s",
+                    "ms",
+                    "us",
+                    "ns"
+                  ],
+                  "description": "Timestamp unit (default auto)."
+                },
+                "timezone": {
+                  "type": "string",
+                  "description": "IANA zone for the local time, e.g. Asia/Shanghai (default this computer's)."
+                }
+              },
+              "required": [
+                "value"
+              ]
+            }
+          },
+          {
+            "name": "color_convert",
+            "fn": "colorConvert",
+            "description": "Convert a CSS color between HEX, RGB, HSL, HSV, OKLCH and OKLab (out-of-gamut OKLCH is mapped into sRGB), and with a background check WCAG 2.x contrast: the ratio and whether it passes AA / AAA for normal and large text and for UI components, plus a suggested same-hue color that reaches AA when it fails. Use it for design tokens, theming and accessibility reviews instead of estimating. Accepts #rgb, #rrggbb(aa), rgb(), hsl(), hwb(), oklch(), oklab() and CSS color names. Offline.",
+            "input": {
+              "type": "object",
+              "properties": {
+                "color": {
+                  "type": "string",
+                  "description": "The color (used as the text / foreground color for contrast)."
+                },
+                "background": {
+                  "type": "string",
+                  "description": "Optional background color to check contrast against."
+                }
+              },
+              "required": [
+                "color"
+              ]
+            }
           }
         ]
       }

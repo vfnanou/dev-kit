@@ -62,7 +62,10 @@
     background: color-mix(in srgb, var(--k-primary) 16%, transparent); color: var(--k-primary);
   }
   .ptitle { font-weight: 600; font-size: 13.5px; white-space: nowrap; }
-  .tabs { display: flex; gap: 2px; margin-left: auto; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+  .tabs { position: relative; display: flex; gap: 2px; margin-left: auto; overflow-x: auto; scrollbar-width: none; min-width: 0; scroll-behavior: smooth; }
+  .tabs.fade-r { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+  .tabs.fade-l { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 28px), transparent); }
+  .tabs.fade-l.fade-r { -webkit-mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent); }
   .tabs::-webkit-scrollbar { display: none; }
   .tab {
     appearance: none; border: 0; background: transparent; color: var(--k-mfg);
@@ -246,6 +249,66 @@
   .tablewrap { border: 1px solid var(--k-border); border-radius: 8px; overflow: auto; max-height: 320px; }
   .uuidlist { font: 13px/1.7 var(--k-mono); }
 
+
+  /* cron */
+  .cronbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .cronbar .code-input { flex: 1 1 220px; width: auto; font-size: 14px; letter-spacing: .02em; }
+  .cdesc { font-size: 15px; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
+  .cdesc2 { font-size: 12px; color: var(--k-mfg); overflow-wrap: anywhere; }
+  .cfields { display: grid; grid-template-columns: repeat(auto-fit, minmax(50px, 1fr)); gap: 6px; }
+  .cfield { border: 1px solid var(--k-border); border-radius: 8px; padding: 5px 7px; min-width: 0; background: var(--k-card); }
+  .rows.compact .rl { flex-basis: 30px; }
+  .rows.compact .rval { flex: 0 1 auto; }
+  .rows.compact .rnote { margin-left: auto; }
+  .cfield b { display: block; font: 600 12.5px/1.4 var(--k-mono); overflow-wrap: anywhere; color: var(--k-fg); }
+  .cfield span { font-size: 11px; color: var(--k-mfg); }
+  .rrow .rtag { flex: none; font-size: 11px; color: var(--k-mfg); min-width: 44px; }
+
+  /* color */
+  .colorbar { display: flex; gap: 8px; align-items: center; }
+  .colorbar .code-input { flex: 1 1 auto; width: auto; }
+  .swatch { flex: none; width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--k-border); position: relative; overflow: hidden;
+    background-image: linear-gradient(45deg, color-mix(in srgb, var(--k-mfg) 22%, transparent) 25%, transparent 25%, transparent 75%, color-mix(in srgb, var(--k-mfg) 22%, transparent) 75%),
+      linear-gradient(45deg, color-mix(in srgb, var(--k-mfg) 22%, transparent) 25%, transparent 25%, transparent 75%, color-mix(in srgb, var(--k-mfg) 22%, transparent) 75%);
+    background-size: 10px 10px; background-position: 0 0, 5px 5px; }
+  .swatch i { position: absolute; inset: 0; }
+  input.picker { flex: none; width: 34px; height: 34px; padding: 0; border: 1px solid var(--k-border); border-radius: 8px; background: transparent; cursor: pointer; }
+  input.picker::-webkit-color-swatch-wrapper { padding: 3px; }
+  input.picker::-webkit-color-swatch { border: 0; border-radius: 5px; }
+  input.picker:focus-visible { outline: 2px solid var(--k-ring); outline-offset: 1px; }
+  .cprev { border-radius: 10px; border: 1px solid var(--k-border); padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+  .cprev .big { font-size: 24px; font-weight: 700; line-height: 1.2; }
+  .cprev .norm { font-size: 14px; }
+  .ratio { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .ratio b { font: 700 24px/1.2 var(--k-mono); font-variant-numeric: tabular-nums; }
+  .badges { display: flex; gap: 6px; flex-wrap: wrap; }
+  .badge { font-size: 11.5px; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--k-border); white-space: nowrap; }
+  .badge.pass { color: var(--k-ok); border-color: color-mix(in srgb, var(--k-ok) 45%, transparent); background: color-mix(in srgb, var(--k-ok) 9%, transparent); }
+  .badge.fail { color: var(--k-danger); border-color: color-mix(in srgb, var(--k-danger) 40%, transparent); background: color-mix(in srgb, var(--k-danger) 7%, transparent); }
+
+  /* text diff */
+  .tdhead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tdsum { font-size: 12.5px; }
+  .tdsum .add { color: var(--k-ok); font-weight: 600; }
+  .tdsum .del { color: var(--k-danger); font-weight: 600; }
+  .dview { border: 1px solid var(--k-border); border-radius: 8px; overflow: auto; max-height: 64vh; font: 12px/1.6 var(--k-mono); background: var(--k-bg); }
+  .dview:empty { display: none; }
+  .dl { display: flex; min-width: min-content; }
+  .dl .ln { flex: none; width: 3.6em; padding: 0 6px 0 0; text-align: right; color: var(--k-mfg); user-select: none; opacity: .75; border-right: 1px solid var(--k-border); }
+  .dl .ln + .ln { margin-right: 0; }
+  .dl .sg { flex: none; width: 1.6em; text-align: center; user-select: none; color: var(--k-mfg); }
+  .dl .tx { flex: 1 1 auto; white-space: pre-wrap; overflow-wrap: anywhere; padding-right: 10px; min-width: 0; }
+  .dl.del { background: color-mix(in srgb, var(--k-danger) 9%, transparent); }
+  .dl.del .sg { color: var(--k-danger); }
+  .dl.add { background: color-mix(in srgb, var(--k-ok) 9%, transparent); }
+  .dl.add .sg { color: var(--k-ok); }
+  .dl.del mark { background: color-mix(in srgb, var(--k-danger) 28%, transparent); color: inherit; border-radius: 2px; }
+  .dl.add mark { background: color-mix(in srgb, var(--k-ok) 30%, transparent); color: inherit; border-radius: 2px; }
+  .dl.hh { background: color-mix(in srgb, var(--k-primary) 8%, transparent); color: var(--k-mfg); }
+  .dl.hh .tx { padding: 1px 8px; }
+  .dl.more .tx { padding: 4px 8px; color: var(--k-mfg); font-family: var(--font-sans, system-ui, sans-serif); }
+  .dl .eol { color: var(--k-mfg); opacity: .7; }
+
   @media (max-width: 520px) {
     .topbar { padding: 6px 10px 0; gap: 8px; }
     .titlebox { display: none; }
@@ -258,6 +321,11 @@
     .rnote { flex-basis: 100%; padding-left: 86px; }
     .grid2 { grid-template-columns: 1fr; }
     .nowrow { gap: 12px; }
+    .dl .ln { width: 2.8em; padding-right: 4px; }
+    .dview { max-height: none; }
+    .rows.compact .rrow { flex-wrap: nowrap; }
+    .rows.compact .rnote { flex-basis: auto; padding-left: 0; }
+    .rows.compact .rl { flex-basis: 24px; }
   }
 </style>
 </head>
@@ -266,17 +334,20 @@
   <header class="topbar">
     <div class="titlebox"><span class="logo" aria-hidden="true">{ }</span><span class="ptitle" id="ptitle"></span></div>
     <nav class="tabs" role="tablist" id="tabs">
-      <button class="tab" id="tb-json" data-t="json" role="tab">JSON</button>
-      <button class="tab" id="tb-re" data-t="re" role="tab"></button>
-      <button class="tab" id="tb-ts" data-t="ts" role="tab"></button>
-      <button class="tab" id="tb-code" data-t="code" role="tab"></button>
-      <button class="tab" id="tb-text" data-t="text" role="tab"></button>
+      <button class="tab" id="tb-json" data-t="json" role="tab" aria-controls="pane-json">JSON</button>
+      <button class="tab" id="tb-diff" data-t="diff" role="tab" aria-controls="pane-diff"></button>
+      <button class="tab" id="tb-re" data-t="re" role="tab" aria-controls="pane-re"></button>
+      <button class="tab" id="tb-ts" data-t="ts" role="tab" aria-controls="pane-ts"></button>
+      <button class="tab" id="tb-cron" data-t="cron" role="tab" aria-controls="pane-cron">Cron</button>
+      <button class="tab" id="tb-code" data-t="code" role="tab" aria-controls="pane-code"></button>
+      <button class="tab" id="tb-text" data-t="text" role="tab" aria-controls="pane-text"></button>
+      <button class="tab" id="tb-color" data-t="color" role="tab" aria-controls="pane-color"></button>
     </nav>
   </header>
 
   <main>
     <!-- ================= JSON ================= -->
-    <section id="pane-json" class="pane" role="tabpanel">
+    <section id="pane-json" class="pane" role="tabpanel" aria-labelledby="tb-json">
       <div class="stack">
         <div class="bar">
           <button class="chip active" id="jm-format" data-m="format"></button>
@@ -339,8 +410,70 @@
       </div>
     </section>
 
+    <!-- ================= Text diff ================= -->
+    <section id="pane-diff" class="pane" role="tabpanel" aria-labelledby="tb-diff" hidden>
+      <div class="stack">
+        <div class="card">
+          <div class="grid2">
+            <div style="display:flex;flex-direction:column;gap:4px;min-width:0">
+              <div class="collabel" id="td-lbl-a"></div>
+              <textarea id="td-a" class="code small" style="min-height:110px" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px;min-width:0">
+              <div class="collabel" id="td-lbl-b"></div>
+              <textarea id="td-b" class="code small" style="min-height:110px" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+            </div>
+          </div>
+          <div class="bar">
+            <button class="btn primary" id="td-run"></button>
+            <div class="seg" id="td-ctx"><button data-v="3"></button><button data-v="all"></button></div>
+            <label class="check"><input type="checkbox" id="td-ws"><span id="td-ws-l"></span></label>
+            <button class="btn" id="td-swap">A ⇄ B</button>
+            <button class="btn ghost small" id="td-clear"></button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="tdhead">
+            <span class="tdsum" id="td-sum"></span>
+            <span class="spacer" style="flex:1"></span>
+            <button class="btn small" id="td-copy" hidden></button>
+            <button class="btn small" id="td-send" hidden></button>
+          </div>
+          <div id="td-note" class="warnbox" hidden></div>
+          <div id="td-empty" class="empty"></div>
+          <div id="td-view" class="dview" role="table"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Cron ================= -->
+    <section id="pane-cron" class="pane" role="tabpanel" aria-labelledby="tb-cron" hidden>
+      <div class="stack">
+        <div class="card">
+          <div class="cronbar">
+            <input id="cron-in" class="code-input" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="cron">
+            <select class="sel" id="cron-preset"></select>
+          </div>
+          <div id="cron-err" class="errbox" hidden></div>
+          <div id="cron-empty" class="empty"></div>
+          <div id="cron-out" hidden>
+            <div class="outhead" style="margin-bottom:6px;align-items:flex-start">
+              <div style="flex:1;min-width:0"><div class="cdesc" id="cron-desc"></div><div class="cdesc2" id="cron-desc2"></div></div>
+              <button class="btn small" id="cron-copy"></button>
+            </div>
+            <div class="cfields" id="cron-fields"></div>
+          </div>
+          <div id="cron-warn" class="warnbox" hidden></div>
+        </div>
+        <div class="card" id="cron-next-card" hidden>
+          <div class="card-h"><span class="card-t" id="cron-next-t"></span><span class="card-s" id="cron-tz"></span><span class="spacer" style="flex:1"></span><button class="btn ghost small" id="cron-next-copy"></button></div>
+          <div id="cron-next" class="rows compact"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- ================= Regex ================= -->
-    <section id="pane-re" class="pane" role="tabpanel" hidden>
+    <section id="pane-re" class="pane" role="tabpanel" aria-labelledby="tb-re" hidden>
       <div class="stack">
         <div class="card">
           <div class="rebar">
@@ -355,6 +488,7 @@
             <select class="sel" id="re-preset"></select>
           </div>
           <div id="re-err" class="errbox" hidden></div>
+          <div id="re-risk" class="warnbox" hidden><span id="re-risk-t"></span></div>
         </div>
 
         <div class="card">
@@ -379,7 +513,7 @@
     </section>
 
     <!-- ================= Timestamp ================= -->
-    <section id="pane-ts" class="pane" role="tabpanel" hidden>
+    <section id="pane-ts" class="pane" role="tabpanel" aria-labelledby="tb-ts" hidden>
       <div class="stack">
         <div class="card">
           <div class="card-h"><span class="card-t" id="ts-lbl-now"></span><span class="card-s" id="ts-tz"></span></div>
@@ -414,7 +548,7 @@
     </section>
 
     <!-- ================= Encode / Decode ================= -->
-    <section id="pane-code" class="pane" role="tabpanel" hidden>
+    <section id="pane-code" class="pane" role="tabpanel" aria-labelledby="tb-code" hidden>
       <div class="stack">
         <div class="card">
           <div class="card-h"><span class="card-t">Base64</span><span class="spacer" style="flex:1"></span>
@@ -470,7 +604,7 @@
     </section>
 
     <!-- ================= Text / hash / generate ================= -->
-    <section id="pane-text" class="pane" role="tabpanel" hidden>
+    <section id="pane-text" class="pane" role="tabpanel" aria-labelledby="tb-text" hidden>
       <div class="stack">
         <div class="card">
           <div class="card-h"><span class="card-t" id="hash-title"></span><span class="spacer" style="flex:1"></span>
@@ -518,6 +652,41 @@
         </div>
       </div>
     </section>
+    <!-- ================= Color ================= -->
+    <section id="pane-color" class="pane" role="tabpanel" aria-labelledby="tb-color" hidden>
+      <div class="stack">
+        <div class="card">
+          <div class="card-h"><span class="card-t" id="col-title"></span><span class="card-s" id="col-note"></span></div>
+          <div class="colorbar">
+            <span class="swatch" aria-hidden="true"><i id="col-sw"></i></span>
+            <input id="color-in" class="code-input" type="text" spellcheck="false" autocomplete="off" autocapitalize="off">
+            <input id="color-pick" class="picker" type="color" value="#4f46e5">
+          </div>
+          <div id="col-err" class="errbox" hidden></div>
+          <div id="col-empty" class="empty"></div>
+          <div id="col-out" class="rows"></div>
+          <div id="col-warn" class="warnbox" hidden></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><span class="card-t" id="ct-title"></span><span class="card-s">WCAG 2.x</span></div>
+          <div class="colorbar">
+            <span class="swatch" aria-hidden="true"><i id="ct-sw"></i></span>
+            <input id="color-bg" class="code-input" type="text" spellcheck="false" autocomplete="off" autocapitalize="off">
+            <input id="color-bg-pick" class="picker" type="color" value="#ffffff">
+            <button class="btn" id="ct-swap" title="">⇄</button>
+          </div>
+          <div id="ct-err" class="errbox" hidden></div>
+          <div id="ct-out" hidden>
+            <div class="cprev" id="ct-prev"><span class="big" id="ct-big"></span><span class="norm" id="ct-norm"></span></div>
+            <div class="ratio" style="margin-top:8px"><b id="ct-ratio"></b><span class="badges" id="ct-badges"></span></div>
+            <div class="bar" id="ct-fixbar" hidden style="margin-top:6px">
+              <span class="info" id="ct-fix"></span>
+              <button class="btn small" id="ct-fix-use"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 </div>
 
@@ -535,6 +704,72 @@ const CORE = (function () {
       if (src[k] === '\n') { line++; col = 1; } else col++;
     }
     return { line: line, col: col };
+  }
+
+  /* ---------- messages shared by the page and the agent tools ---------- */
+  const JSON_ERR = {
+    eof: ['内容意外结束（缺少右括号或引号？）', 'unexpected end of input (missing a bracket or quote?)'],
+    token: ['无法识别的词（只允许 true / false / null）', 'unknown word (only true / false / null are allowed)'],
+    number: ['数字格式不对', 'invalid number'],
+    leadingZero: ['数字不能以 0 开头', 'numbers cannot have leading zeros'],
+    unterminated: ['字符串没有结束（缺少右引号，或字符串里有换行）', 'unterminated string (missing quote, or a raw line break inside)'],
+    uescape: ['\\u 后面要跟 4 位十六进制', '\\u must be followed by 4 hex digits'],
+    escape: ['无效的转义字符', 'invalid escape'],
+    ctrl: ['字符串里有未转义的控制字符（如 Tab）', 'unescaped control character in a string (e.g. a tab)'],
+    trailingComma: ['多余的逗号（JSON 不允许尾随逗号）', 'trailing comma (JSON does not allow it)'],
+    singleQuote: ['JSON 只能用双引号', 'JSON strings and keys need double quotes'],
+    comment: ['JSON 不支持注释', 'JSON does not allow comments'],
+    propName: ['这里应是用双引号括起的键名', 'expected a property name in double quotes'],
+    colon: ['键名后面缺少冒号 :', "expected ':' after the property name"],
+    commaObj: ['缺少逗号 , 或右花括号 }', "expected ',' or '}'"],
+    commaArr: ['缺少逗号 , 或右方括号 ]', "expected ',' or ']'"],
+    char: ['意外的字符', 'unexpected character'],
+    trailing: ['JSON 值结束后还有多余内容', 'extra content after the JSON value'],
+    bom: ['开头有 BOM（\\uFEFF），请去掉', 'starts with a BOM (\\uFEFF) — remove it']
+  };
+  // → [zh, en] for a scanJson / jsonTryParse error
+  function jsonErrText(err) {
+    const m = JSON_ERR[err.code];
+    let zh = m ? m[0] : String(err.message || ''), en = m ? m[1] : String(err.message || '');
+    if ((err.code === 'char' || err.code === 'token') && err.ch) { zh += ' ' + JSON.stringify(err.ch); en += ' ' + JSON.stringify(err.ch); }
+    return [zh, en];
+  }
+  // The broken line (cut to ~120 chars around the column) and a caret line under the column.
+  function errContext(src, line, col) {
+    const lines = String(src).split('\n');
+    const text = (lines[line - 1] || '').replace(/\r$/, '');
+    if (!text) return null;
+    const ci = col - 1;
+    const start = text.length > 120 ? Math.max(0, ci - 60) : 0;
+    const seg = text.slice(start, start + 120).replace(/\t/g, ' ');
+    const lead = start > 0 ? '…' : '';
+    return { text: lead + seg + (start + 120 < text.length ? '…' : ''), caret: ' '.repeat(Math.max(0, ci - start + lead.length)) + '^' };
+  }
+  const RE_ERR = [
+    [/Unterminated group/i, '括号 ( 没有闭合'],
+    [/Unmatched '\)'/i, '多了一个右括号 )'],
+    [/Nothing to repeat/i, '量词（* + ? {n}）前面没有可重复的内容'],
+    [/Lone quantifier brackets/i, '花括号 { } 不成对（要匹配字面量请写 \\{ \\}）'],
+    [/Incomplete quantifier/i, '量词 {n,m} 没写完整'],
+    [/numbers out of order/i, '量词 {n,m} 里 n 大于 m'],
+    [/Unterminated character class/i, '字符组 [ 没有闭合'],
+    [/Range out of order/i, '字符组里的范围起点大于终点（如 [z-a]）'],
+    [/Invalid (regular expression )?flags|Invalid flags/i, '标志不合法（只能是 d g i m s u v y，且不重复，u 与 v 互斥）'],
+    [/Invalid capture group name/i, '命名组的名字不合法'],
+    [/Duplicate capture group name/i, '命名组重名'],
+    [/Invalid named (capture )?reference/i, '反向引用了不存在的命名组'],
+    [/Invalid property name/i, '\\p{…} 里的 Unicode 属性名不存在'],
+    [/Invalid Unicode escape|Invalid unicode escape/i, 'Unicode 转义写法不对'],
+    [/Invalid escape/i, '无效的转义（u / v 模式下不允许多余的 \\）'],
+    [/Invalid group/i, '分组写法不对（如 (? 后面字符不对）'],
+    [/Invalid class escape|Invalid character class/i, '字符组里的转义或写法不对'],
+    [/Invalid decimal escape/i, '无效的数字转义'],
+    [/\\ at end of pattern/i, '正则以单独的 \\ 结尾'],
+    [/Invalid regular expression/i, '正则语法错误']
+  ];
+  function reErrZh(msg) {
+    for (const r of RE_ERR) if (r[0].test(msg)) return r[1];
+    return '正则语法错误';
   }
 
   /* ---------- JSON ---------- */
@@ -832,7 +1067,130 @@ const CORE = (function () {
 
   function errMsg(e) { return String(e && e.message ? e.message : e); }
 
-  function reFindAll(pattern, flags, text, max) {
+  // Static check for catastrophic backtracking (ReDoS): a group that holds an unbounded quantifier
+  // and is itself repeated — (a+)+, (\w*\s?)*, (.*,){20} … — can take exponential time on a
+  // near-miss. JS RegExp cannot be interrupted, so such patterns are only run on request.
+  // A group that starts with a separator none of its repeated parts can match, like (?:\.[\w-]+)+,
+  // backtracks only linearly and is left alone.
+  // → null, or { at, end, snippet } of the repeated group.
+  function reRisk(pattern, flags) {
+    const p = String(pattern == null ? '' : pattern);
+    const fl = /i/.test(flags || '') ? 'i' : '';
+    const n = p.length;
+    const stack = [];
+    let i = 0;
+    let last = null; // what a quantifier right here would repeat: { start, end, atoms, group, sep }
+    function readQuant(j) {
+      const c = p[j];
+      if (c === '*' || c === '+') return { len: 1, min: c === '+' ? 1 : 0, max: Infinity };
+      if (c === '?') return { len: 1, min: 0, max: 1 };
+      if (c === '{') {
+        const m = /^\{(\d+)(,(\d*))?\}/.exec(p.slice(j, j + 24));
+        if (!m) return null;
+        const lo = Number(m[1]);
+        const hi = m[2] === undefined ? lo : m[3] === '' ? Infinity : Number(m[3]);
+        return { len: m[0].length, min: lo, max: hi };
+      }
+      return null;
+    }
+    // Could this atom (source text) match the character ch?
+    function atomHits(src, ch) {
+      if (src === '.') return ch !== '\n';
+      try { return new RegExp('^(?:' + src + ')$', fl).test(ch); } catch (e) { return true; }
+    }
+    function top() { return stack.length ? stack[stack.length - 1] : null; }
+    function note(tok) { // a token is appended to the innermost group
+      const fr = top();
+      if (fr && fr.count === 0) fr.first = tok;
+      if (fr) fr.count++;
+    }
+    while (i < n) {
+      const c = p[i];
+      if (c === '\\') {
+        const st = i;
+        const e = p[i + 1];
+        let len = 2;
+        if (e === 'u' && p[i + 2] === '{') { const k = p.indexOf('}', i); len = k < 0 ? 2 : k - i + 1; }
+        else if (e === 'u') len = 6;
+        else if (e === 'x') len = 4;
+        else if ((e === 'p' || e === 'P') && p[i + 2] === '{') { const k = p.indexOf('}', i); len = k < 0 ? 2 : k - i + 1; }
+        else if (e === 'k' && p[i + 2] === '<') { const k = p.indexOf('>', i); len = k < 0 ? 2 : k - i + 1; }
+        const src = p.slice(st, st + len);
+        const sep = /^\\[^\w\s]$/.test(src) ? src[1] : null;
+        last = { start: st, end: st + len, src: src, atoms: [], group: false, sep: sep };
+        note(last);
+        i += len;
+        continue;
+      }
+      if (c === '[') {
+        const st = i;
+        i++;
+        if (p[i] === '^') i++;
+        if (p[i] === ']') i++;
+        let depth = 1; // v-flag classes may nest
+        while (i < n && depth) {
+          if (p[i] === '\\') { i += 2; continue; }
+          if (p[i] === '[') depth++;
+          else if (p[i] === ']') depth--;
+          i++;
+        }
+        last = { start: st, end: i, src: p.slice(st, i), atoms: [], group: false, sep: null };
+        note(last);
+        continue;
+      }
+      if (c === '(') {
+        const fr = { start: i, atoms: [], count: 0, first: null, alt: false };
+        i++;
+        if (p[i] === '?') { // (?: (?= (?! (?<= (?<! (?<name>
+          i++;
+          if (p[i] === '<' && p[i + 1] !== '=' && p[i + 1] !== '!') { const e = p.indexOf('>', i); i = e < 0 ? n : e + 1; }
+          else if (p[i] === '<') { i += 2; fr.look = true; }
+          else { if (p[i] === '=' || p[i] === '!') fr.look = true; i++; }
+        }
+        stack.push(fr);
+        last = null;
+        continue;
+      }
+      if (c === ')') {
+        const fr = stack.pop() || { start: 0, atoms: [], first: null };
+        i++;
+        const f = fr.first;
+        const sep = !fr.alt && f && f.sep && !f.optional ? f.sep : null;
+        last = { start: fr.start, end: i, src: p.slice(fr.start, i), atoms: fr.atoms, group: true, sep: sep, look: fr.look };
+        note(last);
+        const up = top();
+        if (up) for (const a of fr.atoms) up.atoms.push(a);
+        continue;
+      }
+      if (c === '|') { const fr = top(); if (fr) fr.alt = true; last = null; i++; continue; }
+      const q = readQuant(i);
+      if (q && last) {
+        let j = i + q.len;
+        if (p[j] === '?') j++; // lazy makes no difference to the worst case
+        if (q.min === 0) last.optional = true;
+        if (last.group && last.atoms.length && (q.max === Infinity || q.max >= 5)) {
+          const safe = last.sep && last.atoms.every(function (a) { return !atomHits(a, last.sep); });
+          if (!safe) return { at: last.start, end: j, snippet: p.slice(last.start, Math.min(j, last.start + 60)) };
+        }
+        if ((q.max === Infinity || q.max >= 10) && top()) top().atoms.push(last.group ? last.src : last.src);
+        last = null;
+        i = j;
+        continue;
+      }
+      if (c === '^' || c === '$') { last = null; i++; continue; }
+      const sep = /[^\w\s.]/.test(c) ? c : null;
+      last = { start: i, end: i + 1, src: c === '.' ? '.' : c.replace(/[{}()[\]*+?^$|\\/]/g, '\\$&'), atoms: [], group: false, sep: sep };
+      note(last);
+      i++;
+    }
+    return null;
+  }
+
+  function now() { return Date.now(); }
+
+  // All matches of pattern/flags in text. max: at most this many (default 1000); budgetMs: stop
+  // looking once this much time has gone (checked between matches) and say timedOut.
+  function reFindAll(pattern, flags, text, max, budgetMs) {
     const src = String(text == null ? '' : text);
     const fl = String(flags == null ? '' : flags);
     let re;
@@ -845,7 +1203,8 @@ const CORE = (function () {
     const unicode = fl.indexOf('u') >= 0 || fl.indexOf('v') >= 0;
     const limit = max || 1000;
     const matches = [];
-    let truncated = false;
+    const t0 = budgetMs ? now() : 0;
+    let truncated = false, timedOut = false;
     let m;
     while ((m = re.exec(src)) !== null) {
       const item = {
@@ -859,8 +1218,9 @@ const CORE = (function () {
       matches.push(item);
       if (m[0] === '') re.lastIndex = advanceIndex(src, re.lastIndex, unicode);
       if (matches.length >= limit) { truncated = re.exec(src) !== null; break; }
+      if (budgetMs && now() - t0 > budgetMs) { timedOut = true; truncated = true; break; }
     }
-    return { ok: true, matches: matches, truncated: truncated, global: fl.indexOf('g') >= 0 };
+    return { ok: true, matches: matches, truncated: truncated, timedOut: timedOut, global: fl.indexOf('g') >= 0 };
   }
 
   function reReplace(pattern, flags, text, repl) {
@@ -893,14 +1253,39 @@ const CORE = (function () {
   }
 
   /* ---------- bytes, Base64, URL, JWT ---------- */
-  function utf8(text) { return new TextEncoder().encode(String(text == null ? '' : text)); }
+  // UTF-8 without relying on the host: Mira's function sandbox has a TextEncoder, but its
+  // TextDecoder never rejects bad bytes, and pages may run where neither exists.
+  function utf8(text) {
+    const s = String(text == null ? '' : text);
+    if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(s);
+    const out = [];
+    for (let i = 0; i < s.length; i++) {
+      let c = s.charCodeAt(i);
+      if (c >= 0xD800 && c <= 0xDBFF && i + 1 < s.length) {
+        const d = s.charCodeAt(i + 1);
+        if (d >= 0xDC00 && d <= 0xDFFF) { c = 0x10000 + ((c - 0xD800) << 10) + (d - 0xDC00); i++; }
+        else c = 0xFFFD;
+      } else if (c >= 0xD800 && c <= 0xDFFF) c = 0xFFFD;
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) out.push(0xC0 | (c >> 6), 0x80 | (c & 63));
+      else if (c < 0x10000) out.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+      else out.push(0xF0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+    }
+    return Uint8Array.from(out);
+  }
   function bytesToBin(bytes) {
     let bin = '';
     for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
     return bin;
   }
+  const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
   function bytesToB64(bytes, urlSafe) {
-    const b = btoa(bytesToBin(bytes));
+    let b = '';
+    const n = bytes.length;
+    for (let i = 0; i < n; i += 3) {
+      const x = (bytes[i] << 16) | ((i + 1 < n ? bytes[i + 1] : 0) << 8) | (i + 2 < n ? bytes[i + 2] : 0);
+      b += B64[x >> 18] + B64[(x >> 12) & 63] + (i + 1 < n ? B64[(x >> 6) & 63] : '=') + (i + 2 < n ? B64[x & 63] : '=');
+    }
     return urlSafe ? b.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : b;
   }
   function bytesToHex(bytes) {
@@ -908,22 +1293,55 @@ const CORE = (function () {
     for (let i = 0; i < bytes.length; i++) s += (bytes[i] < 16 ? '0' : '') + bytes[i].toString(16);
     return s;
   }
+  // "de ad be ef", "0xDEADBEEF", "deadbeef" → Uint8Array (null when not hex)
+  function hexToBytes(s) {
+    const h = String(s == null ? '' : s).replace(/0x/gi, '').replace(/[\s:,-]+/g, '');
+    if (h.length % 2 || /[^0-9a-f]/i.test(h)) return null;
+    const out = new Uint8Array(h.length / 2);
+    for (let i = 0; i < out.length; i++) out[i] = parseInt(h.substr(i * 2, 2), 16);
+    return out;
+  }
   // Standard or URL-safe Base64, padding optional, whitespace ignored → Uint8Array (null when invalid)
   function b64ToBytes(s) {
     let b = String(s == null ? '' : s).replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
     if (!/^[A-Za-z0-9+/]*={0,2}$/.test(b)) return null;
     b = b.replace(/=+$/, '');
     if (b.length % 4 === 1) return null;
-    while (b.length % 4) b += '=';
-    let bin;
-    try { bin = atob(b); } catch (e) { return null; }
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return bytes;
+    const out = new Uint8Array(Math.floor(b.length * 3 / 4));
+    let o = 0;
+    for (let i = 0; i < b.length; i += 4) {
+      const x = (B64.indexOf(b[i]) << 18) | (B64.indexOf(b[i + 1]) << 12) |
+        ((i + 2 < b.length ? B64.indexOf(b[i + 2]) : 0) << 6) | (i + 3 < b.length ? B64.indexOf(b[i + 3]) : 0);
+      out[o++] = x >> 16;
+      if (i + 2 < b.length) out[o++] = (x >> 8) & 255;
+      if (i + 3 < b.length) out[o++] = x & 255;
+    }
+    return out;
   }
+  // Strict UTF-8 → { ok, text } ({ ok: false } on any malformed sequence)
   function decodeUtf8(bytes) {
-    try { return { ok: true, text: new TextDecoder('utf-8', { fatal: true }).decode(bytes) }; }
-    catch (e) { return { ok: false }; }
+    const n = bytes.length;
+    let out = '', chunk = [];
+    for (let i = 0; i < n;) {
+      const c = bytes[i++];
+      let cp;
+      if (c < 0x80) cp = c;
+      else {
+        const need = c >= 0xC2 && c < 0xE0 ? 1 : c >= 0xE0 && c < 0xF0 ? 2 : c >= 0xF0 && c < 0xF5 ? 3 : -1;
+        if (need < 0 || i + need > n) return { ok: false };
+        cp = c & (0x3F >> need);
+        for (let k = 0; k < need; k++) {
+          const d = bytes[i++];
+          if ((d & 0xC0) !== 0x80) return { ok: false };
+          cp = (cp << 6) | (d & 63);
+        }
+        if ((need === 2 && (cp < 0x800 || (cp >= 0xD800 && cp <= 0xDFFF))) || (need === 3 && (cp < 0x10000 || cp > 0x10FFFF))) return { ok: false };
+      }
+      chunk.push(cp);
+      if (chunk.length >= 4096) { out += String.fromCodePoint.apply(null, chunk); chunk = []; }
+    }
+    if (chunk.length) out += String.fromCodePoint.apply(null, chunk);
+    return { ok: true, text: out };
   }
 
   function b64Encode(text, urlSafe) { return bytesToB64(utf8(text), urlSafe); }
@@ -1022,6 +1440,8 @@ const CORE = (function () {
     return fmtYear(d.getUTCFullYear()) + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()) + ' ' +
       pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) + ':' + pad2(d.getUTCSeconds()) + (withMs ? '.' + pad3(d.getUTCMilliseconds()) : '');
   }
+  // ISO 8601 in UTC with milliseconds, like Date#toISOString (which some hosts localize)
+  function isoUTC(ms) { return fmtUTC(ms, true).replace(' ', 'T') + 'Z'; }
   function fmtLocalInput(ms) {
     const d = new Date(ms);
     return String(d.getFullYear()).padStart(4, '0') + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + 'T' +
@@ -1306,15 +1726,108 @@ const CORE = (function () {
     }
     return wordsBE(Array.prototype.slice.call(H));
   }
-  // HMAC over one of the pure-JS hashes (block size 64 for MD5 / SHA-1 / SHA-256)
+  // SHA-512 / SHA-384 on 32-bit halves (hi, lo)
+  const K512 = [
+    0x428a2f98, 0xd728ae22, 0x71374491, 0x23ef65cd, 0xb5c0fbcf, 0xec4d3b2f, 0xe9b5dba5, 0x8189dbbc, 0x3956c25b, 0xf348b538,
+    0x59f111f1, 0xb605d019, 0x923f82a4, 0xaf194f9b, 0xab1c5ed5, 0xda6d8118, 0xd807aa98, 0xa3030242, 0x12835b01, 0x45706fbe,
+    0x243185be, 0x4ee4b28c, 0x550c7dc3, 0xd5ffb4e2, 0x72be5d74, 0xf27b896f, 0x80deb1fe, 0x3b1696b1, 0x9bdc06a7, 0x25c71235,
+    0xc19bf174, 0xcf692694, 0xe49b69c1, 0x9ef14ad2, 0xefbe4786, 0x384f25e3, 0x0fc19dc6, 0x8b8cd5b5, 0x240ca1cc, 0x77ac9c65,
+    0x2de92c6f, 0x592b0275, 0x4a7484aa, 0x6ea6e483, 0x5cb0a9dc, 0xbd41fbd4, 0x76f988da, 0x831153b5, 0x983e5152, 0xee66dfab,
+    0xa831c66d, 0x2db43210, 0xb00327c8, 0x98fb213f, 0xbf597fc7, 0xbeef0ee4, 0xc6e00bf3, 0x3da88fc2, 0xd5a79147, 0x930aa725,
+    0x06ca6351, 0xe003826f, 0x14292967, 0x0a0e6e70, 0x27b70a85, 0x46d22ffc, 0x2e1b2138, 0x5c26c926, 0x4d2c6dfc, 0x5ac42aed,
+    0x53380d13, 0x9d95b3df, 0x650a7354, 0x8baf63de, 0x766a0abb, 0x3c77b2a8, 0x81c2c92e, 0x47edaee6, 0x92722c85, 0x1482353b,
+    0xa2bfe8a1, 0x4cf10364, 0xa81a664b, 0xbc423001, 0xc24b8b70, 0xd0f89791, 0xc76c51a3, 0x0654be30, 0xd192e819, 0xd6ef5218,
+    0xd6990624, 0x5565a910, 0xf40e3585, 0x5771202a, 0x106aa070, 0x32bbd1b8, 0x19a4c116, 0xb8d2d0c8, 0x1e376c08, 0x5141ab53,
+    0x2748774c, 0xdf8eeb99, 0x34b0bcb5, 0xe19b48a8, 0x391c0cb3, 0xc5c95a63, 0x4ed8aa4a, 0xe3418acb, 0x5b9cca4f, 0x7763e373,
+    0x682e6ff3, 0xd6b2b8a3, 0x748f82ee, 0x5defb2fc, 0x78a5636f, 0x43172f60, 0x84c87814, 0xa1f0ab72, 0x8cc70208, 0x1a6439ec,
+    0x90befffa, 0x23631e28, 0xa4506ceb, 0xde82bde9, 0xbef9a3f7, 0xb2c67915, 0xc67178f2, 0xe372532b, 0xca273ece, 0xea26619c,
+    0xd186b8c7, 0x21c0c207, 0xeada7dd6, 0xcde0eb1e, 0xf57d4f7f, 0xee6ed178, 0x06f067aa, 0x72176fba, 0x0a637dc5, 0xa2c898a6,
+    0x113f9804, 0xbef90dae, 0x1b710b35, 0x131c471b, 0x28db77f5, 0x23047d84, 0x32caab7b, 0x40c72493, 0x3c9ebe0a, 0x15c9bebc,
+    0x431d67c4, 0x9c100d4c, 0x4cc5d4be, 0xcb3e42b6, 0x597f299c, 0xfc657e2a, 0x5fcb6fab, 0x3ad6faec, 0x6c44198c, 0x4a475817];
+  const IV512 = [0x6a09e667, 0xf3bcc908, 0xbb67ae85, 0x84caa73b, 0x3c6ef372, 0xfe94f82b, 0xa54ff53a, 0x5f1d36f1,
+    0x510e527f, 0xade682d1, 0x9b05688c, 0x2b3e6c1f, 0x1f83d9ab, 0xfb41bd6b, 0x5be0cd19, 0x137e2179];
+  const IV384 = [0xcbbb9d5d, 0xc1059ed8, 0x629a292a, 0x367cd507, 0x9159015a, 0x3070dd17, 0x152fecd8, 0xf70e5939,
+    0x67332667, 0xffc00b31, 0x8eb44a87, 0x68581511, 0xdb0c2e0d, 0x64f98fa7, 0x47b5481d, 0xbefa4fa4];
+  function sha512core(bytes, iv, outWords) {
+    const n = bytes.length, blocks = Math.floor((n + 16) / 128) + 1;
+    const w = new Int32Array(blocks * 32);
+    for (let i = 0; i < n; i++) w[i >> 2] |= bytes[i] << (24 - (i % 4) * 8);
+    w[n >> 2] |= 0x80 << (24 - (n % 4) * 8);
+    w[blocks * 32 - 1] = (n * 8) | 0;
+    w[blocks * 32 - 2] = Math.floor(n / 536870912) | 0;
+    const H = Int32Array.from(iv), W = new Int32Array(160);
+    for (let o = 0; o < w.length; o += 32) {
+      for (let i = 0; i < 32; i++) W[i] = w[o + i];
+      for (let i = 16; i < 80; i++) {
+        // s0 = rotr1 ^ rotr8 ^ shr7 of W[i-15]; s1 = rotr19 ^ rotr61 ^ shr6 of W[i-2]
+        let xh = W[(i - 15) * 2], xl = W[(i - 15) * 2 + 1];
+        const s0h = ((xh >>> 1) | (xl << 31)) ^ ((xh >>> 8) | (xl << 24)) ^ (xh >>> 7);
+        const s0l = ((xl >>> 1) | (xh << 31)) ^ ((xl >>> 8) | (xh << 24)) ^ ((xl >>> 7) | (xh << 25));
+        xh = W[(i - 2) * 2]; xl = W[(i - 2) * 2 + 1];
+        const s1h = ((xh >>> 19) | (xl << 13)) ^ ((xl >>> 29) | (xh << 3)) ^ (xh >>> 6);
+        const s1l = ((xl >>> 19) | (xh << 13)) ^ ((xh >>> 29) | (xl << 3)) ^ ((xl >>> 6) | (xh << 26));
+        let lo = (s0l >>> 0) + (s1l >>> 0) + (W[(i - 7) * 2 + 1] >>> 0) + (W[(i - 16) * 2 + 1] >>> 0);
+        const hi = s0h + s1h + W[(i - 7) * 2] + W[(i - 16) * 2] + Math.floor(lo / 4294967296);
+        W[i * 2] = hi | 0; W[i * 2 + 1] = lo | 0;
+      }
+      let ah = H[0], al = H[1], bh = H[2], bl = H[3], ch = H[4], cl = H[5], dh = H[6], dl = H[7];
+      let eh = H[8], el = H[9], fh = H[10], fl = H[11], gh = H[12], gl = H[13], hh = H[14], hl = H[15];
+      for (let i = 0; i < 80; i++) {
+        const S1h = ((eh >>> 14) | (el << 18)) ^ ((eh >>> 18) | (el << 14)) ^ ((el >>> 9) | (eh << 23));
+        const S1l = ((el >>> 14) | (eh << 18)) ^ ((el >>> 18) | (eh << 14)) ^ ((eh >>> 9) | (el << 23));
+        const chh = (eh & fh) ^ (~eh & gh), chl = (el & fl) ^ (~el & gl);
+        let lo = (hl >>> 0) + (S1l >>> 0) + (chl >>> 0) + (K512[i * 2 + 1] >>> 0) + (W[i * 2 + 1] >>> 0);
+        const t1h = (hh + S1h + chh + K512[i * 2] + W[i * 2] + Math.floor(lo / 4294967296)) | 0, t1l = lo | 0;
+        const S0h = ((ah >>> 28) | (al << 4)) ^ ((al >>> 2) | (ah << 30)) ^ ((al >>> 7) | (ah << 25));
+        const S0l = ((al >>> 28) | (ah << 4)) ^ ((ah >>> 2) | (al << 30)) ^ ((ah >>> 7) | (al << 25));
+        const mjh = (ah & bh) ^ (ah & ch) ^ (bh & ch), mjl = (al & bl) ^ (al & cl) ^ (bl & cl);
+        lo = (S0l >>> 0) + (mjl >>> 0);
+        const t2h = (S0h + mjh + Math.floor(lo / 4294967296)) | 0, t2l = lo | 0;
+        hh = gh; hl = gl; gh = fh; gl = fl; fh = eh; fl = el;
+        lo = (dl >>> 0) + (t1l >>> 0);
+        eh = (dh + t1h + Math.floor(lo / 4294967296)) | 0; el = lo | 0;
+        dh = ch; dl = cl; ch = bh; cl = bl; bh = ah; bl = al;
+        lo = (t1l >>> 0) + (t2l >>> 0);
+        ah = (t1h + t2h + Math.floor(lo / 4294967296)) | 0; al = lo | 0;
+      }
+      const add = [ah, al, bh, bl, ch, cl, dh, dl, eh, el, fh, fl, gh, gl, hh, hl];
+      for (let k = 0; k < 16; k += 2) {
+        const lo = (H[k + 1] >>> 0) + (add[k + 1] >>> 0);
+        H[k] = (H[k] + add[k] + Math.floor(lo / 4294967296)) | 0;
+        H[k + 1] = lo | 0;
+      }
+    }
+    return wordsBE(Array.prototype.slice.call(H, 0, outWords));
+  }
+  function sha512(bytes) { return sha512core(bytes, IV512, 16); }
+  function sha384(bytes) { return sha512core(bytes, IV384, 12); }
+
+  const HASHES = {
+    md5: { fn: md5, block: 64, label: 'MD5' },
+    sha1: { fn: sha1, block: 64, label: 'SHA-1' },
+    sha256: { fn: sha256, block: 64, label: 'SHA-256' },
+    sha384: { fn: sha384, block: 128, label: 'SHA-384' },
+    sha512: { fn: sha512, block: 128, label: 'SHA-512' }
+  };
+  function hashName(name) { return String(name || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+  function digest(name, bytes) { const h = HASHES[hashName(name)]; return h ? h.fn(bytes) : null; }
+  // HMAC (RFC 2104) over any of the hashes above; `fn` may be a name or one of the functions.
   function hmac(fn, key, msg) {
-    let k = key.length > 64 ? fn(key) : key;
-    const kk = new Uint8Array(64); kk.set(k);
-    const ip = new Uint8Array(64 + msg.length), op = new Uint8Array(64 + (fn === md5 ? 16 : fn === sha1 ? 20 : 32));
-    for (let i = 0; i < 64; i++) { ip[i] = kk[i] ^ 0x36; op[i] = kk[i] ^ 0x5c; }
-    ip.set(msg, 64);
-    op.set(fn(ip), 64);
-    return fn(op);
+    let h = null;
+    if (typeof fn === 'function') { for (const k in HASHES) if (HASHES[k].fn === fn) h = HASHES[k]; }
+    else h = HASHES[hashName(fn)];
+    if (!h) return null;
+    const B = h.block;
+    const k0 = key.length > B ? h.fn(key) : key;
+    const kk = new Uint8Array(B); kk.set(k0);
+    const ip = new Uint8Array(B + msg.length);
+    for (let i = 0; i < B; i++) ip[i] = kk[i] ^ 0x36;
+    ip.set(msg, B);
+    const inner = h.fn(ip);
+    const op = new Uint8Array(B + inner.length);
+    for (let i = 0; i < B; i++) op[i] = kk[i] ^ 0x5c;
+    op.set(inner, B);
+    return h.fn(op);
   }
 
   /* ---------- UUID ---------- */
@@ -1344,30 +1857,1265 @@ const CORE = (function () {
     return fmtUuid(bytes);
   }
 
+  /* ---------- time zones ---------- */
+  // The zone this code runs in ("Asia/Shanghai"), or '' when Intl cannot tell.
+  function localZone() {
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; }
+  }
+  const zoneFmts = {};
+  function zoneFmt(tz) {
+    if (!zoneFmts[tz]) {
+      zoneFmts[tz] = new Intl.DateTimeFormat('en-US', {
+        timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric',
+        hour: 'numeric', minute: 'numeric', second: 'numeric', weekday: 'short', era: 'short'
+      });
+    }
+    return zoneFmts[tz];
+  }
+  // Is tz an IANA zone this engine knows? ('' / 'local' mean the local zone.)
+  function validZone(tz) {
+    if (!tz || tz === 'local') return true;
+    try { zoneFmt(tz).format(0); return true; } catch (e) { return false; }
+  }
+  const WD = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+  // Wall-clock fields of an instant in tz (local zone when tz is empty): { y, mo (1-12), d, h, mi, s, ms, wd, off (minutes east of UTC) }
+  function wallOf(ms, tz) {
+    const D = new Date(ms);
+    if (!tz || tz === 'local') {
+      return { y: D.getFullYear(), mo: D.getMonth() + 1, d: D.getDate(), h: D.getHours(), mi: D.getMinutes(), s: D.getSeconds(), ms: D.getMilliseconds(), wd: D.getDay(), off: -D.getTimezoneOffset() };
+    }
+    const parts = zoneFmt(tz).formatToParts(D);
+    const o = {};
+    for (const p of parts) o[p.type] = p.value;
+    let y = Number(o.year);
+    if (o.era === 'BC' || o.era === 'B') y = 1 - y;
+    const w = { y: y, mo: Number(o.month), d: Number(o.day), h: Number(o.hour) % 24, mi: Number(o.minute), s: Number(o.second), ms: Math.floor(((ms % 1000) + 1000) % 1000), wd: WD[o.weekday] };
+    const U = new Date(0);
+    U.setUTCFullYear(w.y, w.mo - 1, w.d);
+    U.setUTCHours(w.h, w.mi, w.s, 0);
+    w.off = Math.round((U.getTime() + w.ms - ms) / 60000);
+    return w;
+  }
+  // Wall-clock time in tz → instant. null when that wall time does not exist there (a DST gap);
+  // an ambiguous one (DST fall-back) gives the earlier instant.
+  function instantOf(y, mo, d, h, mi, s, tz) {
+    if (!tz || tz === 'local') {
+      const D = new Date(2000, 0, 1, 0, 0, 0, 0);
+      D.setFullYear(y, mo - 1, d);
+      D.setHours(h, mi, s, 0);
+      if (D.getFullYear() !== y || D.getMonth() !== mo - 1 || D.getDate() !== d || D.getHours() !== h || D.getMinutes() !== mi) return null;
+      // the earlier of two identical wall times (fall-back): try one hour before
+      const E = new Date(D.getTime() - 3600000);
+      if (E.getHours() === h && E.getMinutes() === mi && E.getDate() === d) return E.getTime();
+      return D.getTime();
+    }
+    const U = new Date(0); U.setUTCFullYear(y, mo - 1, d); U.setUTCHours(h, mi, s, 0);
+    const guess = U.getTime();
+    const cands = [];
+    for (const probe of [guess - 86400000 / 2, guess + 86400000 / 2, guess]) {
+      const off = wallOf(probe, tz).off;
+      const t = guess - off * 60000;
+      if (cands.indexOf(t) < 0) cands.push(t);
+    }
+    cands.sort(function (a, b) { return a - b; });
+    for (const t of cands) {
+      const w = wallOf(t, tz);
+      if (w.y === y && w.mo === mo && w.d === d && w.h === h && w.mi === mi && w.s === s) return t;
+    }
+    return null;
+  }
+  function fmtOff(min) {
+    const a = Math.abs(min);
+    return (min >= 0 ? '+' : '-') + pad2(Math.floor(a / 60)) + ':' + pad2(a % 60);
+  }
+  // "2027-01-01 09:00:00" (+ ".123" when withMs) in tz, with its offset and weekday
+  function fmtZoned(ms, tz, withMs) {
+    const w = wallOf(ms, tz);
+    return {
+      text: fmtYear(w.y) + '-' + pad2(w.mo) + '-' + pad2(w.d) + ' ' + pad2(w.h) + ':' + pad2(w.mi) + ':' + pad2(w.s) + (withMs ? '.' + pad3(w.ms) : ''),
+      iso: fmtYear(w.y) + '-' + pad2(w.mo) + '-' + pad2(w.d) + 'T' + pad2(w.h) + ':' + pad2(w.mi) + ':' + pad2(w.s) + (withMs && w.ms ? '.' + pad3(w.ms) : '') + (w.off === 0 && tz === 'UTC' ? 'Z' : fmtOff(w.off)),
+      offset: fmtOff(w.off), wd: w.wd
+    };
+  }
+  function daysIn(y, mo) { return new Date(Date.UTC(2001, mo, 0)).getUTCDate() + (mo === 2 && ((y % 4 === 0 && y % 100 !== 0) || y % 400 === 0) ? 1 : 0); }
+  function dowOf(y, mo, d) { const D = new Date(0); D.setUTCFullYear(y, mo - 1, d); return D.getUTCDay(); }
+
+  /* ---------- cron ---------- */
+  const MON_NAMES = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+  const DOW_NAMES = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+  const CRON_FIELDS = {
+    sec: { min: 0, max: 59 }, min: { min: 0, max: 59 }, hour: { min: 0, max: 23 },
+    dom: { min: 1, max: 31 }, mon: { min: 1, max: 12, names: MON_NAMES }, dow: { min: 0, max: 7, names: DOW_NAMES },
+    year: { min: 1970, max: 2199 }
+  };
+  const CRON_MACROS = {
+    '@yearly': '0 0 1 1 *', '@annually': '0 0 1 1 *', '@monthly': '0 0 1 * *', '@weekly': '0 0 * * 0',
+    '@daily': '0 0 * * *', '@midnight': '0 0 * * *', '@hourly': '0 * * * *'
+  };
+  function cronErr(code, field, token, extra) { return { ok: false, error: { code: code, field: field || '', token: token === undefined ? '' : String(token), extra: extra } }; }
+
+  // One field → { star, any, values:Set, items:[{kind, a, b, step}], special:[…] } or an error.
+  function parseCronField(text, name) {
+    const spec = CRON_FIELDS[name];
+    const out = { raw: text, star: text[0] === '*' || text[0] === '?', values: new Set(), items: [], special: [] };
+    if (text === '?' && name !== 'dom' && name !== 'dow') return cronErr('question', name, text);
+    function num(tok) {
+      let t = tok.toUpperCase();
+      if (spec.names) {
+        const k = spec.names.indexOf(t);
+        if (k >= 0) return name === 'mon' ? k + 1 : k;
+      }
+      if (!/^\d+$/.test(t)) return NaN;
+      return Number(t);
+    }
+    const parts = text.split(',');
+    for (const part of parts) {
+      if (!part) return cronErr('empty', name, text);
+      const P = part.toUpperCase();
+      // specials
+      if (name === 'dom') {
+        let m;
+        if (P === 'L') { out.special.push({ kind: 'last', off: 0 }); out.items.push({ kind: 'last', off: 0 }); continue; }
+        if ((m = /^L-(\d{1,2})$/.exec(P))) { const o = Number(m[1]); if (o > 30) return cronErr('range', name, part); out.special.push({ kind: 'last', off: o }); out.items.push({ kind: 'last', off: o }); continue; }
+        if (P === 'LW' || P === 'WL') { out.special.push({ kind: 'lastWork' }); out.items.push({ kind: 'lastWork' }); continue; }
+        if ((m = /^(\d{1,2})W$/.exec(P))) { const d = Number(m[1]); if (d < 1 || d > 31) return cronErr('range', name, part); out.special.push({ kind: 'nearWork', d: d }); out.items.push({ kind: 'nearWork', d: d }); continue; }
+      }
+      if (name === 'dow') {
+        let m;
+        if ((m = /^([0-7]|[A-Z]{3})#([1-5])$/.exec(P))) { let d = num(m[1]); if (isNaN(d)) return cronErr('value', name, part); d %= 7; out.special.push({ kind: 'nth', dow: d, n: Number(m[2]) }); out.items.push({ kind: 'nth', dow: d, n: Number(m[2]) }); continue; }
+        if ((m = /^([0-7]|[A-Z]{3})L$/.exec(P))) { let d = num(m[1]); if (isNaN(d)) return cronErr('value', name, part); d %= 7; out.special.push({ kind: 'lastDow', dow: d }); out.items.push({ kind: 'lastDow', dow: d }); continue; }
+        if (P === 'L') { out.values.add(6); out.items.push({ kind: 'single', a: 6 }); continue; } // Quartz: L alone in day-of-week = Saturday
+      }
+      let body = part, step = 0;
+      const slash = part.indexOf('/');
+      if (slash >= 0) {
+        body = part.slice(0, slash);
+        const st = part.slice(slash + 1);
+        if (!/^\d+$/.test(st)) return cronErr('step', name, part);
+        step = Number(st);
+        if (step < 1) return cronErr('step0', name, part);
+      }
+      let a, b;
+      if (body === '*' || body === '?') { a = spec.min; b = name === 'dow' ? 6 : spec.max; out.items.push(step ? { kind: 'step', a: a, b: b, step: step, fromStar: true } : { kind: 'any' }); }
+      else {
+        const dash = body.indexOf('-');
+        if (dash > 0) {
+          a = num(body.slice(0, dash)); b = num(body.slice(dash + 1));
+          if (isNaN(a) || isNaN(b)) return cronErr('value', name, part);
+        } else {
+          a = num(body);
+          if (isNaN(a)) return cronErr('value', name, part);
+          b = step ? (name === 'dow' ? 6 : spec.max) : a;
+        }
+        if (a < spec.min || a > spec.max || b < spec.min || b > spec.max) return cronErr('range', name, part, spec.min + '-' + spec.max);
+        if (name === 'dow' && b === 7 && a <= 6 && dash > 0) { /* 5-7 = Fri..Sun */ }
+        else if (b < a) return cronErr('order', name, part);
+        out.items.push(step ? { kind: 'step', a: a, b: b, step: step } : a === b ? { kind: 'single', a: a } : { kind: 'range', a: a, b: b });
+      }
+      for (let v = a; v <= b; v += step || 1) out.values.add(name === 'dow' ? v % 7 : v);
+    }
+    out.any = out.star && out.items.length === 1 && out.items[0].kind === 'any';
+    return { ok: true, field: out };
+  }
+
+  // "*/5 * * * *", "0 30 9 * * MON-FRI" (seconds first), Quartz "0 0 12 ? * WED 2027", macros.
+  function cronParse(expr) {
+    let s = String(expr == null ? '' : expr).trim().replace(/\s+/g, ' ');
+    if (!s) return cronErr('empty_expr');
+    const low = s.toLowerCase();
+    if (low === '@reboot') return cronErr('reboot');
+    let macro = null;
+    if (low[0] === '@') {
+      if (!CRON_MACROS[low]) return cronErr('macro', '', s);
+      macro = low;
+      s = CRON_MACROS[low];
+    }
+    const toks = s.split(' ');
+    let names;
+    if (toks.length === 5) names = ['min', 'hour', 'dom', 'mon', 'dow'];
+    else if (toks.length === 6) names = ['sec', 'min', 'hour', 'dom', 'mon', 'dow'];
+    else if (toks.length === 7) names = ['sec', 'min', 'hour', 'dom', 'mon', 'dow', 'year'];
+    else return cronErr('count', '', toks.length);
+    const f = {};
+    for (let k = 0; k < names.length; k++) {
+      const r = parseCronField(toks[k], names[k]);
+      if (!r.ok) return r;
+      f[names[k]] = r.field;
+    }
+    if (!f.sec) { const r = parseCronField('0', 'sec'); f.sec = r.field; }
+    if (!f.year) { const r = parseCronField('*', 'year'); f.year = r.field; }
+    const warnings = [];
+    const domR = !f.dom.star, dowR = !f.dow.star;
+    if (domR && dowR) warnings.push('domOrDow');
+    if (toks.length === 6) warnings.push('seconds');
+    // a day-of-month that no allowed month has
+    if (domR && !f.dom.special.length) {
+      let okDay = false;
+      for (const mo of f.mon.values) for (const d of f.dom.values) if (d <= (mo === 2 ? 29 : [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][mo - 1])) okDay = true;
+      if (!okDay && !dowR) warnings.push('neverDay');
+      else if (!dowR && f.mon.values.has(2) && f.mon.values.size === 1 && f.dom.values.size === 1 && f.dom.values.has(29)) warnings.push('leapOnly');
+    }
+    return {
+      ok: true, fields: f, count: toks.length, hasSeconds: toks.length >= 6, hasYear: toks.length === 7,
+      normalized: toks.join(' '), macro: macro, warnings: warnings
+    };
+  }
+
+  function lastWorkday(y, mo) {
+    let d = daysIn(y, mo);
+    while (true) { const w = dowOf(y, mo, d); if (w !== 0 && w !== 6) return d; d--; }
+  }
+  // Quartz nW: the weekday nearest day n, not crossing into another month
+  function nearWorkday(y, mo, n) {
+    const dim = daysIn(y, mo);
+    if (n > dim) return -1;
+    const w = dowOf(y, mo, n);
+    if (w >= 1 && w <= 5) return n;
+    if (w === 6) return n > 1 ? n - 1 : n + 2;
+    return n < dim ? n + 1 : n - 2;
+  }
+  function domHit(F, y, mo, d) {
+    if (F.dom.values.has(d)) return true;
+    for (const sp of F.dom.special) {
+      if (sp.kind === 'last' && d === daysIn(y, mo) - sp.off) return true;
+      if (sp.kind === 'lastWork' && d === lastWorkday(y, mo)) return true;
+      if (sp.kind === 'nearWork' && d === nearWorkday(y, mo, sp.d)) return true;
+    }
+    return false;
+  }
+  function dowHit(F, y, mo, d) {
+    const w = dowOf(y, mo, d);
+    if (F.dow.values.has(w)) return true;
+    for (const sp of F.dow.special) {
+      if (sp.dow !== w) continue;
+      if (sp.kind === 'nth' && Math.ceil(d / 7) === sp.n) return true;
+      if (sp.kind === 'lastDow' && d + 7 > daysIn(y, mo)) return true;
+    }
+    return false;
+  }
+  function dayHit(F, y, mo, d) {
+    const domStar = F.dom.star, dowStar = F.dow.star;
+    // classic crontab: when either field starts with * (or ?) both must match, otherwise either one
+    if (domStar || dowStar) return (F.dom.any || domHit(F, y, mo, d)) && (F.dow.any || dowHit(F, y, mo, d));
+    return domHit(F, y, mo, d) || dowHit(F, y, mo, d);
+  }
+  function sortedOf(set) { return Array.from(set).sort(function (a, b) { return a - b; }); }
+  function nextIn(list, v) { for (const x of list) if (x >= v) return x; return -1; }
+
+  // The next `count` run times after fromMs, as instants (ms). tz: IANA zone, '' = local.
+  // → { times: [ms], skipped: n (wall times lost to DST gaps), exhausted: bool }
+  function cronNext(parsed, fromMs, count, tz) {
+    const F = parsed.fields;
+    const S = sortedOf(F.sec.values), MI = sortedOf(F.min.values), H = sortedOf(F.hour.values), MO = sortedOf(F.mon.values);
+    const YR = F.year.star ? null : sortedOf(F.year.values);
+    const times = [];
+    let skipped = 0;
+    let w = wallOf(fromMs, tz);
+    // start one second after `from`
+    let y = w.y, mo = w.mo, d = w.d, h = w.h, mi = w.mi, s = w.s + 1;
+    let guard = 0;
+    const maxYear = y + (YR ? 400 : 30);
+    while (times.length < count && guard++ < 200000) {
+      if (s > 59) { s = 0; mi++; }
+      if (mi > 59) { mi = 0; h++; }
+      if (h > 23) { h = 0; d++; }
+      if (d > daysIn(y, mo)) { d = 1; mo++; }
+      if (mo > 12) { mo = 1; y++; }
+      if (y > maxYear || y > 2199) break;
+      if (YR) {
+        const ny = nextIn(YR, y);
+        if (ny < 0) break;
+        if (ny !== y) { y = ny; mo = 1; d = 1; h = 0; mi = 0; s = 0; }
+      }
+      const nmo = nextIn(MO, mo);
+      if (nmo < 0) { y++; mo = 1; d = 1; h = 0; mi = 0; s = 0; continue; }
+      if (nmo !== mo) { mo = nmo; d = 1; h = 0; mi = 0; s = 0; }
+      if (!dayHit(F, y, mo, d)) { d++; h = 0; mi = 0; s = 0; continue; }
+      const nh = nextIn(H, h);
+      if (nh < 0) { d++; h = 0; mi = 0; s = 0; continue; }
+      if (nh !== h) { h = nh; mi = 0; s = 0; }
+      const nmi = nextIn(MI, mi);
+      if (nmi < 0) { h++; mi = 0; s = 0; continue; }
+      if (nmi !== mi) { mi = nmi; s = 0; }
+      const ns = nextIn(S, s);
+      if (ns < 0) { mi++; s = 0; continue; }
+      s = ns;
+      const t = instantOf(y, mo, d, h, mi, s, tz);
+      if (t === null) skipped++;
+      else if (t > fromMs && (!times.length || t > times[times.length - 1])) times.push(t);
+      s++;
+    }
+    return { times: times, skipped: skipped, exhausted: times.length < count };
+  }
+
+  // ----- describing a cron expression in words -----
+  const ZH_DOW = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+  const EN_DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const EN_MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const EN_ORD = ['', 'first', 'second', 'third', 'fourth', 'fifth'];
+  function enList(arr) { return arr.length <= 1 ? arr.join('') : arr.slice(0, -1).join(', ') + ' and ' + arr[arr.length - 1]; }
+  function zhList(arr) { return arr.join('、'); }
+  function enOrdinal(n) { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+  function isSingle(f) { return f.items.length === 1 && f.items[0].kind === 'single'; }
+  function singles(f) { return f.items.every(function (it) { return it.kind === 'single'; }) ? f.items.map(function (it) { return it.a; }) : null; }
+  function hhmm(h, m, s) { return pad2(h) + ':' + pad2(m) + (s ? ':' + pad2(s) : ''); }
+
+  function stepOnly(f) { return f.items.every(function (it) { return it.kind === 'step'; }); }
+  function fullStep(f, unit) { return f.items.length === 1 && f.items[0].kind === 'step' && f.items[0].a === CRON_FIELDS[unit].min && f.items[0].b >= (unit === 'dow' ? 6 : CRON_FIELDS[unit].max); }
+
+  // One of sec / min / hour in words. unit: 'sec' | 'min' | 'hour'
+  function describeUnit(f, unit, zh) {
+    const Z = { sec: '秒', min: '分', hour: '点' }[unit];
+    const ZN = { sec: '秒', min: '分钟', hour: '小时' }[unit];
+    const E = { sec: 'second', min: 'minute', hour: 'hour' }[unit];
+    const parts = f.items.map(function (it) {
+      if (it.kind === 'any') return zh ? '每' + ZN : 'every ' + E;
+      if (it.kind === 'single') return zh ? (unit === 'hour' ? it.a + ' 点' : '第 ' + it.a + ' ' + Z) : E + ' ' + it.a;
+      if (it.kind === 'range') return zh ? (unit === 'hour' ? it.a + ' 点到 ' + it.b + ' 点' : '第 ' + it.a + '–' + it.b + ' ' + Z) : E + 's ' + it.a + ' through ' + it.b;
+      const every = zh ? '每 ' + it.step + ' ' + ZN : 'every ' + it.step + ' ' + E + 's';
+      if (it.a === CRON_FIELDS[unit].min && it.b === CRON_FIELDS[unit].max) return every;
+      if (zh) return (unit === 'hour' ? it.a + ' 点到 ' + it.b + ' 点' : '第 ' + it.a + '–' + it.b + ' ' + Z) + '之间' + every;
+      return every + (it.b === CRON_FIELDS[unit].max ? ' from ' + E + ' ' + it.a : ', ' + E + 's ' + it.a + ' through ' + it.b);
+    });
+    return zh ? zhList(parts) : enList(parts);
+  }
+
+  function describeTime(F, zh) {
+    const sec = F.sec, min = F.min, hour = F.hour;
+    const s0 = isSingle(sec) ? sec.items[0].a : null;
+    const hs = singles(hour), ms = singles(min);
+    // every second / minute
+    if (min.any && hour.any) {
+      if (sec.any) return zh ? '每秒' : 'every second';
+      if (s0 === 0) return zh ? '每分钟' : 'every minute';
+      if (s0 !== null) return zh ? '每分钟的第 ' + s0 + ' 秒' : 'at second ' + s0 + ' of every minute';
+      return describeUnit(sec, 'sec', zh) + (zh ? '' : '');
+    }
+    // fixed clock times
+    if (s0 !== null && ms && hs && ((ms.length === 1 && hs.length <= 6) || (hs.length === 1 && ms.length <= 4))) {
+      const times = [];
+      for (const h of hs) for (const m of ms) times.push(hhmm(h, m, s0));
+      return zh ? zhList(times) : 'at ' + enList(times);
+    }
+    const onHour = ms && ms.length === 1 && ms[0] === 0;
+    let out;
+    if (zh) {
+      const minTxt = min.any ? '每分钟' : ms ? zhList(ms.map(function (m) { return '第 ' + m + ' 分'; })) : describeUnit(min, 'min', true);
+      if (hour.any) out = onHour ? '每小时整点' : ms ? '每小时的' + minTxt : minTxt;
+      else {
+        const hTxt = describeUnit(hour, 'hour', true);
+        if (stepOnly(hour)) out = hTxt + (onHour ? '（整点）' : ms ? '的' + minTxt : '，' + minTxt);
+        else out = hTxt + '，' + (onHour ? '每小时整点' : ms ? '每小时的' + minTxt : minTxt);
+      }
+      if (sec.any) out += '，每秒';
+      else if (s0 !== 0) out += '，' + (s0 !== null ? '第 ' + s0 + ' 秒' : describeUnit(sec, 'sec', true));
+      return out;
+    }
+    const minTxt = min.any ? 'every minute' : onHour ? 'on the hour' : ms ? 'at minute ' + enList(ms.map(String)) : describeUnit(min, 'min', false);
+    if (hour.any) out = onHour ? 'every hour, on the hour' : ms ? minTxt + ' past every hour' : minTxt;
+    else {
+      let hTxt;
+      if (hs) hTxt = 'during hour' + (hs.length > 1 ? 's ' : ' ') + enList(hs.map(String));
+      else if (hour.items.length === 1 && hour.items[0].kind === 'range') hTxt = 'between ' + pad2(hour.items[0].a) + ':00 and ' + pad2(hour.items[0].b) + ':59';
+      else hTxt = describeUnit(hour, 'hour', false);
+      if (stepOnly(hour) && onHour) out = hTxt + ', on the hour';
+      else out = minTxt + ', ' + hTxt;
+    }
+    if (sec.any) out = 'every second, ' + out;
+    else if (s0 !== 0) out = (s0 !== null ? 'at second ' + s0 : describeUnit(sec, 'sec', false)) + ', ' + out;
+    return out;
+  }
+
+  function describeDays(F, zh) {
+    const dom = F.dom, dow = F.dow, mon = F.mon;
+    const domR = !dom.any, dowR = !dow.any, monR = !mon.any;
+    const dowInMonth = dow.items.some(function (it) { return it.kind === 'nth' || it.kind === 'lastDow'; });
+    const domS = singles(dom), monS = singles(mon);
+    if (zh) {
+      const dd = !domR ? '' : zhList(dom.items.map(function (it) {
+        if (it.kind === 'last') return it.off ? '最后一天往前 ' + it.off + ' 天' : '最后一天';
+        if (it.kind === 'lastWork') return '最后一个工作日';
+        if (it.kind === 'nearWork') return '离 ' + it.d + ' 日最近的工作日';
+        if (it.kind === 'single') return it.a + ' 日';
+        if (it.kind === 'range') return it.a + '–' + it.b + ' 日';
+        if (it.kind === 'step') return '从 ' + it.a + ' 日起每 ' + it.step + ' 天' + (it.b < 31 ? '（到 ' + it.b + ' 日）' : '');
+        return '';
+      }));
+      const ww = !dowR ? '' : zhList(dow.items.map(function (it) {
+        if (it.kind === 'nth') return '第 ' + it.n + ' 个' + ZH_DOW[it.dow];
+        if (it.kind === 'lastDow') return '最后一个' + ZH_DOW[it.dow];
+        if (it.kind === 'single') return ZH_DOW[it.a % 7];
+        if (it.kind === 'range') return it.a === 1 && it.b === 5 ? '工作日（周一至周五）' : ZH_DOW[it.a % 7] + '至' + ZH_DOW[it.b % 7];
+        if (it.kind === 'step') return '从' + ZH_DOW[it.a] + '起每隔 ' + (it.step - 1) + ' 天';
+        return '';
+      }));
+      const wwFull = !ww ? '' : dowInMonth || ww.indexOf('工作日') === 0 ? ww : '每' + ww;
+      let base;
+      if (dd && ww) base = dd + '或' + wwFull;
+      else if (dd) base = dd;
+      else if (ww) base = wwFull;
+      else base = '';
+      if (!monR) {
+        if (!base) return '每天';
+        if (dd) return '每月' + (/^\d/.test(base) ? ' ' : '') + base;
+        return (dowInMonth ? '每月' : '') + base;
+      }
+      let mp;
+      if (fullStep(mon, 'mon')) mp = '每 ' + mon.items[0].step + ' 个月';
+      else mp = '每年 ' + zhList(mon.items.map(function (it) {
+        if (it.kind === 'single') return it.a + ' 月';
+        if (it.kind === 'range') return it.a + '–' + it.b + ' 月';
+        return it.a + ' 月起每 ' + it.step + ' 个月';
+      }));
+      if (!base) return mp + '每天';
+      if (dd && !ww && monS && monS.length === 1 && domS) return mp + ' ' + dd;
+      return mp + '的' + (/^\d/.test(base) ? ' ' : '') + base;
+    }
+    const dd = !domR ? [] : dom.items.map(function (it) {
+      if (it.kind === 'last') return it.off ? it.off + ' day' + (it.off > 1 ? 's' : '') + ' before the last day' : 'the last day';
+      if (it.kind === 'lastWork') return 'the last weekday';
+      if (it.kind === 'nearWork') return 'the weekday nearest the ' + enOrdinal(it.d);
+      if (it.kind === 'single') return 'the ' + enOrdinal(it.a);
+      if (it.kind === 'range') return 'the ' + enOrdinal(it.a) + ' through the ' + enOrdinal(it.b);
+      if (it.kind === 'step') return 'every ' + it.step + ' days from the ' + enOrdinal(it.a) + (it.b < 31 ? ' to the ' + enOrdinal(it.b) : '');
+      return '';
+    });
+    const ww = !dowR ? [] : dow.items.map(function (it) {
+      if (it.kind === 'nth') return 'the ' + EN_ORD[it.n] + ' ' + EN_DOW[it.dow];
+      if (it.kind === 'lastDow') return 'the last ' + EN_DOW[it.dow];
+      if (it.kind === 'single') return EN_DOW[it.a % 7];
+      if (it.kind === 'range') return EN_DOW[it.a % 7] + ' through ' + EN_DOW[it.b % 7];
+      if (it.kind === 'step') return 'every ' + it.step + ' days of the week from ' + EN_DOW[it.a];
+      return '';
+    });
+    const monTxt = !monR ? '' : fullStep(mon, 'mon') ? 'every ' + mon.items[0].step + ' months' : enList(mon.items.map(function (it) {
+      if (it.kind === 'single') return EN_MON[it.a - 1];
+      if (it.kind === 'range') return EN_MON[it.a - 1] + ' through ' + EN_MON[it.b - 1];
+      return 'every ' + it.step + ' months from ' + EN_MON[it.a - 1];
+    }));
+    if (monS && monS.length === 1 && domS && !dowR) return 'on ' + EN_MON[monS[0] - 1] + ' ' + enList(domS.map(String));
+    const segs = [];
+    const ofMonth = monR ? '' : ' of every month';
+    if (dd.length) segs.push((dom.items[0].kind === 'step' ? '' : 'on ') + enList(dd) + (dom.items.every(function (it) { return it.kind === 'step'; }) ? ' of the month' : ofMonth));
+    if (ww.length) {
+      const one = dow.items.length === 1 && dow.items[0].kind === 'range';
+      segs.push((dd.length ? 'or ' : '') + (one ? enList(ww) : 'on ' + enList(ww) + (dowInMonth ? ofMonth : '')));
+    }
+    if (monR) segs.push((segs.length ? '' : 'every day, ') + (fullStep(mon, 'mon') ? monTxt : 'in ' + monTxt));
+    if (!segs.length) return 'every day';
+    return segs.join(', ');
+  }
+
+  // → { zh, en }
+  function cronDescribe(parsed) {
+    const F = parsed.fields;
+    const yearZh = F.year.any ? '' : '（仅 ' + F.year.raw.replace(/-/g, '–') + ' 年）';
+    const yearEn = F.year.any ? '' : ' (' + F.year.raw.replace(/-/g, '–') + ' only)';
+    const tz = describeTime(F, true), dz = describeDays(F, true);
+    const freq = /^每/.test(tz);
+    let zh = dz === '每天' && freq ? tz : dz + (freq ? '，' : ' ') + tz;
+    const te = describeTime(F, false), de = describeDays(F, false);
+    let en = te + (de === 'every day' && !/^at \d/.test(te) ? '' : ', ' + de);
+    en = en.charAt(0).toUpperCase() + en.slice(1);
+    return { zh: (zh + yearZh).replace(/\s+/g, ' ').trim(), en: (en + yearEn).replace(/\s+/g, ' ').trim() };
+  }
+
+  /* ---------- color ---------- */
+  const NAMED = 'aliceblue:f0f8ff,antiquewhite:faebd7,aqua:00ffff,aquamarine:7fffd4,azure:f0ffff,beige:f5f5dc,bisque:ffe4c4,black:000000,blanchedalmond:ffebcd,blue:0000ff,blueviolet:8a2be2,brown:a52a2a,burlywood:deb887,cadetblue:5f9ea0,chartreuse:7fff00,chocolate:d2691e,coral:ff7f50,cornflowerblue:6495ed,cornsilk:fff8dc,crimson:dc143c,cyan:00ffff,darkblue:00008b,darkcyan:008b8b,darkgoldenrod:b8860b,darkgray:a9a9a9,darkgreen:006400,darkgrey:a9a9a9,darkkhaki:bdb76b,darkmagenta:8b008b,darkolivegreen:556b2f,darkorange:ff8c00,darkorchid:9932cc,darkred:8b0000,darksalmon:e9967a,darkseagreen:8fbc8f,darkslateblue:483d8b,darkslategray:2f4f4f,darkslategrey:2f4f4f,darkturquoise:00ced1,darkviolet:9400d3,deeppink:ff1493,deepskyblue:00bfff,dimgray:696969,dimgrey:696969,dodgerblue:1e90ff,firebrick:b22222,floralwhite:fffaf0,forestgreen:228b22,fuchsia:ff00ff,gainsboro:dcdcdc,ghostwhite:f8f8ff,gold:ffd700,goldenrod:daa520,gray:808080,green:008000,greenyellow:adff2f,grey:808080,honeydew:f0fff0,hotpink:ff69b4,indianred:cd5c5c,indigo:4b0082,ivory:fffff0,khaki:f0e68c,lavender:e6e6fa,lavenderblush:fff0f5,lawngreen:7cfc00,lemonchiffon:fffacd,lightblue:add8e6,lightcoral:f08080,lightcyan:e0ffff,lightgoldenrodyellow:fafad2,lightgray:d3d3d3,lightgreen:90ee90,lightgrey:d3d3d3,lightpink:ffb6c1,lightsalmon:ffa07a,lightseagreen:20b2aa,lightskyblue:87cefa,lightslategray:778899,lightslategrey:778899,lightsteelblue:b0c4de,lightyellow:ffffe0,lime:00ff00,limegreen:32cd32,linen:faf0e6,magenta:ff00ff,maroon:800000,mediumaquamarine:66cdaa,mediumblue:0000cd,mediumorchid:ba55d3,mediumpurple:9370db,mediumseagreen:3cb371,mediumslateblue:7b68ee,mediumspringgreen:00fa9a,mediumturquoise:48d1cc,mediumvioletred:c71585,midnightblue:191970,mintcream:f5fffa,mistyrose:ffe4e1,moccasin:ffe4b5,navajowhite:ffdead,navy:000080,oldlace:fdf5e6,olive:808000,olivedrab:6b8e23,orange:ffa500,orangered:ff4500,orchid:da70d6,palegoldenrod:eee8aa,palegreen:98fb98,paleturquoise:afeeee,palevioletred:db7093,papayawhip:ffefd5,peachpuff:ffdab9,peru:cd853f,pink:ffc0cb,plum:dda0dd,powderblue:b0e0e6,purple:800080,rebeccapurple:663399,red:ff0000,rosybrown:bc8f8f,royalblue:4169e1,saddlebrown:8b4513,salmon:fa8072,sandybrown:f4a460,seagreen:2e8b57,seashell:fff5ee,sienna:a0522d,silver:c0c0c0,skyblue:87ceeb,slateblue:6a5acd,slategray:708090,slategrey:708090,snow:fffafa,springgreen:00ff7f,steelblue:4682b4,tan:d2b48c,teal:008080,thistle:d8bfd8,tomato:ff6347,turquoise:40e0d0,violet:ee82ee,wheat:f5deb3,white:ffffff,whitesmoke:f5f5f5,yellow:ffff00,yellowgreen:9acd32';
+  let namedMap = null;
+  function named(name) {
+    if (!namedMap) {
+      namedMap = {};
+      for (const kv of NAMED.split(',')) { const p = kv.split(':'); namedMap[p[0]] = p[1]; }
+    }
+    return namedMap[name] || null;
+  }
+  function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+  function round(x, d) { const f = Math.pow(10, d || 0); return Math.round(x * f) / f; }
+  function lin(c) { return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+  function gam(c) { return c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055; }
+  // sRGB 0..1 → OKLab (Björn Ottosson)
+  function rgbToOklab(r, g, b) {
+    const R = lin(r), G = lin(g), B = lin(b);
+    const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B);
+    const m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B);
+    const s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);
+    return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s];
+  }
+  // OKLab → sRGB 0..1, unclamped (out of gamut when outside 0..1)
+  function oklabToRgb(L, a, b) {
+    const l = Math.pow(L + 0.3963377774 * a + 0.2158037573 * b, 3);
+    const m = Math.pow(L - 0.1055613458 * a - 0.0638541728 * b, 3);
+    const s = Math.pow(L - 0.0894841775 * a - 1.2914855480 * b, 3);
+    return [gam(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s), gam(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s), gam(-0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s)];
+  }
+  function inGamut(rgb) { return rgb.every(function (c) { return c >= -0.0005 && c <= 1.0005; }); }
+  // OKLCH → sRGB, lowering chroma (same lightness and hue) until it fits, as CSS Color 4 suggests.
+  function oklchToRgbMapped(L, C, H) {
+    const hr = H * Math.PI / 180;
+    let rgb = oklabToRgb(L, C * Math.cos(hr), C * Math.sin(hr));
+    if (inGamut(rgb)) return { rgb: rgb.map(clamp01), mapped: false };
+    if (L >= 1) return { rgb: [1, 1, 1], mapped: true };
+    if (L <= 0) return { rgb: [0, 0, 0], mapped: true };
+    let lo = 0, hi = C;
+    for (let k = 0; k < 24; k++) {
+      const mid = (lo + hi) / 2;
+      const t = oklabToRgb(L, mid * Math.cos(hr), mid * Math.sin(hr));
+      if (inGamut(t)) { lo = mid; rgb = t; } else hi = mid;
+    }
+    rgb = oklabToRgb(L, lo * Math.cos(hr), lo * Math.sin(hr));
+    return { rgb: rgb.map(clamp01), mapped: true };
+  }
+  function rgbToHsl(r, g, b) {
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    const l = (mx + mn) / 2;
+    let h = 0, s = 0;
+    if (d > 1e-9) {
+      s = d / (1 - Math.abs(2 * l - 1));
+      if (mx === r) h = ((g - b) / d) % 6;
+      else if (mx === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      h *= 60;
+      if (h < 0) h += 360;
+    }
+    return [h, s, l];
+  }
+  function hslToRgb(h, s, l) {
+    h = ((h % 360) + 360) % 360;
+    const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2;
+    let r = 0, g = 0, b = 0;
+    if (h < 60) { r = c; g = x; } else if (h < 120) { r = x; g = c; } else if (h < 180) { g = c; b = x; }
+    else if (h < 240) { g = x; b = c; } else if (h < 300) { r = x; b = c; } else { r = c; b = x; }
+    return [r + m, g + m, b + m];
+  }
+  function rgbToHsv(r, g, b) {
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    const h = rgbToHsl(r, g, b)[0];
+    return [h, mx ? d / mx : 0, mx];
+  }
+  function hwbToRgb(h, w, bl) {
+    if (w + bl >= 1) { const g = w / (w + bl); return [g, g, g]; }
+    const rgb = hslToRgb(h, 1, 0.5);
+    return rgb.map(function (c) { return c * (1 - w - bl) + w; });
+  }
+
+  // CSS number / percentage / angle tokens
+  function cssNum(tok, pctScale) {
+    const t = String(tok).trim().toLowerCase();
+    if (t === 'none') return 0;
+    const m = /^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)(%|deg|grad|rad|turn)?$/.exec(t);
+    if (!m) return NaN;
+    const v = Number(m[1]);
+    if (m[2] === '%') return v / 100 * (pctScale === undefined ? 1 : pctScale);
+    if (m[2] === 'grad') return v * 0.9;
+    if (m[2] === 'rad') return v * 180 / Math.PI;
+    if (m[2] === 'turn') return v * 360;
+    return v;
+  }
+  // Any CSS color we know → { ok, rgb: [r,g,b] 0..1, alpha, from, mapped } | { ok: false, error }
+  function parseColor(input) {
+    let s = String(input == null ? '' : input).trim().toLowerCase().replace(/;$/, '');
+    if (!s) return { ok: false, error: 'empty' };
+    if (s === 'transparent') return { ok: true, rgb: [0, 0, 0], alpha: 0, from: 'named' };
+    const nm = named(s.replace(/\s+/g, ''));
+    if (nm) s = '#' + nm;
+    let m = /^#?([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/.exec(s);
+    if (m && (s[0] === '#' || /^[0-9a-f]{6}$|^[0-9a-f]{8}$/.test(s))) {
+      let h = m[1];
+      if (h.length <= 4) h = h.split('').map(function (c) { return c + c; }).join('');
+      const v = [0, 2, 4, 6].map(function (i) { return i < h.length ? parseInt(h.substr(i, 2), 16) / 255 : 1; });
+      return { ok: true, rgb: v.slice(0, 3), alpha: v[3], from: nm ? 'named' : 'hex' };
+    }
+    m = /^(rgba?|hsla?|hwb|oklch|oklab|lch|lab)\(\s*([^)]*)\)$/.exec(s);
+    if (!m) {
+      // bare "255, 0, 0" / "255 0 0" triples read as RGB
+      const t = /^(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})$/.exec(s);
+      if (t && [t[1], t[2], t[3]].every(function (x) { return Number(x) <= 255; })) return { ok: true, rgb: [t[1] / 255, t[2] / 255, t[3] / 255], alpha: 1, from: 'rgb' };
+      return { ok: false, error: 'unrecognized' };
+    }
+    const fn = m[1];
+    let body = m[2].trim(), alphaTok = null;
+    if (body.indexOf('/') >= 0) { const p = body.split('/'); body = p[0].trim(); alphaTok = p[1].trim(); }
+    let args = body.indexOf(',') >= 0 ? body.split(',').map(function (x) { return x.trim(); }) : body.split(/\s+/);
+    if (args.length === 4 && alphaTok === null) { alphaTok = args[3]; args = args.slice(0, 3); }
+    if (args.length !== 3) return { ok: false, error: 'args' };
+    let alpha = 1;
+    if (alphaTok !== null) { alpha = cssNum(alphaTok); if (isNaN(alpha)) return { ok: false, error: 'args' }; alpha = clamp01(alpha); }
+    if (fn === 'rgb' || fn === 'rgba') {
+      const v = args.map(function (a) { return /%$/.test(a) ? cssNum(a) : cssNum(a) / 255; });
+      if (v.some(isNaN)) return { ok: false, error: 'args' };
+      return { ok: true, rgb: v.map(clamp01), alpha: alpha, from: 'rgb' };
+    }
+    if (fn === 'hsl' || fn === 'hsla' || fn === 'hwb') {
+      const h = cssNum(args[0]);
+      const a = /%$/.test(args[1]) ? cssNum(args[1]) : cssNum(args[1]) / 100;
+      const b = /%$/.test(args[2]) ? cssNum(args[2]) : cssNum(args[2]) / 100;
+      if ([h, a, b].some(isNaN)) return { ok: false, error: 'args' };
+      const rgb = fn === 'hwb' ? hwbToRgb(h, clamp01(a), clamp01(b)) : hslToRgb(h, clamp01(a), clamp01(b));
+      return { ok: true, rgb: rgb.map(clamp01), alpha: alpha, from: fn === 'hwb' ? 'hwb' : 'hsl' };
+    }
+    if (fn === 'oklch' || fn === 'oklab') {
+      const L = /%$/.test(args[0]) ? cssNum(args[0]) : cssNum(args[0]);
+      if (isNaN(L)) return { ok: false, error: 'args' };
+      if (fn === 'oklch') {
+        const C = /%$/.test(args[1]) ? cssNum(args[1], 0.4) : cssNum(args[1]);
+        const H = cssNum(args[2]);
+        if (isNaN(C) || isNaN(H)) return { ok: false, error: 'args' };
+        const r = oklchToRgbMapped(clamp01(L), Math.max(0, C), H);
+        return { ok: true, rgb: r.rgb, alpha: alpha, from: 'oklch', mapped: r.mapped, exact: { L: clamp01(L), C: Math.max(0, C), H: ((H % 360) + 360) % 360 } };
+      }
+      const A = /%$/.test(args[1]) ? cssNum(args[1], 0.4) : cssNum(args[1]);
+      const B = /%$/.test(args[2]) ? cssNum(args[2], 0.4) : cssNum(args[2]);
+      if (isNaN(A) || isNaN(B)) return { ok: false, error: 'args' };
+      const C = Math.sqrt(A * A + B * B), H = Math.atan2(B, A) * 180 / Math.PI;
+      const r = oklchToRgbMapped(clamp01(L), C, H);
+      return { ok: true, rgb: r.rgb, alpha: alpha, from: 'oklab', mapped: r.mapped };
+    }
+    return { ok: false, error: 'unsupported', fn: fn };
+  }
+
+  function hex2(v) { const h = Math.round(clamp01(v) * 255).toString(16); return h.length < 2 ? '0' + h : h; }
+  function fmtNum(x, d) { const v = round(x, d); return String(Object.is(v, -0) ? 0 : v); }
+  // Every notation of one color → { hex, rgb, hsl, hsv, oklch, oklab, … }
+  function colorFormats(c) {
+    const r = c.rgb[0], g = c.rgb[1], b = c.rgb[2], a = c.alpha === undefined ? 1 : c.alpha;
+    const A = a < 1 ? ' / ' + fmtNum(a, 3) : '';
+    const R = Math.round(r * 255), G = Math.round(g * 255), B = Math.round(b * 255);
+    const hsl = rgbToHsl(r, g, b), hsv = rgbToHsv(r, g, b);
+    const lab = rgbToOklab(r, g, b);
+    let C = Math.sqrt(lab[1] * lab[1] + lab[2] * lab[2]), H = Math.atan2(lab[2], lab[1]) * 180 / Math.PI;
+    if (H < 0) H += 360;
+    if (C < 0.0002) { C = 0; H = 0; }
+    let L = lab[0], Cs = C, Hs = H;
+    if (c.exact) { L = c.exact.L; Cs = c.exact.C; Hs = c.exact.H; }
+    return {
+      hex: '#' + hex2(r) + hex2(g) + hex2(b) + (a < 1 ? hex2(a) : ''),
+      rgb: 'rgb(' + R + ' ' + G + ' ' + B + A + ')',
+      rgbLegacy: a < 1 ? 'rgba(' + R + ', ' + G + ', ' + B + ', ' + fmtNum(a, 3) + ')' : 'rgb(' + R + ', ' + G + ', ' + B + ')',
+      hsl: 'hsl(' + fmtNum(hsl[0], 1) + ' ' + fmtNum(hsl[1] * 100, 1) + '% ' + fmtNum(hsl[2] * 100, 1) + '%' + A + ')',
+      hsv: 'hsv(' + fmtNum(hsv[0], 1) + ', ' + fmtNum(hsv[1] * 100, 1) + '%, ' + fmtNum(hsv[2] * 100, 1) + '%)',
+      oklch: 'oklch(' + fmtNum(L * 100, 2) + '% ' + fmtNum(Cs, 4) + ' ' + fmtNum(Hs, 2) + A + ')',
+      oklab: 'oklab(' + fmtNum(lab[0] * 100, 2) + '% ' + fmtNum(lab[1], 4) + ' ' + fmtNum(lab[2], 4) + A + ')',
+      values: { r: R, g: G, b: B, alpha: round(a, 3), h: round(hsl[0], 2), s: round(hsl[1] * 100, 2), l: round(hsl[2] * 100, 2), L: round(L, 4), C: round(Cs, 4), H: round(Hs, 2) }
+    };
+  }
+  // WCAG 2.x relative luminance of sRGB 0..1
+  function luminance(rgb) { return 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]); }
+  // A translucent color laid over an opaque one
+  function over(fg, a, bg) { return [0, 1, 2].map(function (i) { return fg[i] * a + bg[i] * (1 - a); }); }
+  // Contrast of a foreground (text) on a background → ratio and the WCAG 2.x levels it passes
+  function contrast(fgC, bgC) {
+    let bg = bgC.rgb;
+    if (bgC.alpha !== undefined && bgC.alpha < 1) bg = over(bg, bgC.alpha, [1, 1, 1]); // a see-through background is judged on white
+    const fg = fgC.alpha !== undefined && fgC.alpha < 1 ? over(fgC.rgb, fgC.alpha, bg) : fgC.rgb;
+    const l1 = luminance(fg), l2 = luminance(bg);
+    const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    const r = Math.floor(ratio * 100) / 100; // WCAG: never round up to a pass
+    return {
+      ratio: r,
+      aa: ratio >= 4.5, aaLarge: ratio >= 3, aaa: ratio >= 7, aaaLarge: ratio >= 4.5, ui: ratio >= 3,
+      bgTranslucent: bgC.alpha !== undefined && bgC.alpha < 1
+    };
+  }
+  // The foreground nudged in OKLCH lightness (hue and chroma kept) until it reaches `target` on bg;
+  // the nearer of the lighter and the darker answer. null when neither direction gets there.
+  function fixContrast(fgC, bgC, target) {
+    const lab = rgbToOklab(fgC.rgb[0], fgC.rgb[1], fgC.rgb[2]);
+    let C = Math.sqrt(lab[1] * lab[1] + lab[2] * lab[2]);
+    const H = Math.atan2(lab[2], lab[1]) * 180 / Math.PI;
+    if (C < 0.0005) C = 0; // a gray stays gray
+    const L0 = lab[0];
+    const A = fgC.alpha === undefined ? 1 : fgC.alpha;
+    function at(L) { return { rgb: oklchToRgbMapped(L, C, H).rgb.map(function (c) { return Math.round(c * 255) / 255; }), alpha: A }; }
+    function ok(L) { return contrast(at(L), bgC).ratio >= target; }
+    const out = [];
+    for (const dir of [-1, 1]) {
+      const end = dir < 0 ? 0 : 1;
+      if (!ok(end)) continue;
+      let lo = L0, hi = end; // lo fails (or is the start), hi passes
+      if (ok(L0)) return { rgb: fgC.rgb, alpha: A, L: L0, already: true };
+      for (let k = 0; k < 30; k++) { const mid = (lo + hi) / 2; if (ok(mid)) hi = mid; else lo = mid; }
+      out.push({ L: hi, d: Math.abs(hi - L0) });
+    }
+    if (!out.length) return null;
+    out.sort(function (a, b) { return a.d - b.d; });
+    const best = at(out[0].L);
+    return { rgb: best.rgb, alpha: A, L: out[0].L, lighter: out[0].L > L0 };
+  }
+
   return {
-    lineCol: lineCol, scanJson: scanJson, jsonTryParse: jsonTryParse, jsonPretty: jsonPretty, jsonMinify: jsonMinify,
+    lineCol: lineCol, JSON_ERR: JSON_ERR, jsonErrText: jsonErrText, errContext: errContext, reErrZh: reErrZh, scanJson: scanJson, jsonTryParse: jsonTryParse, jsonPretty: jsonPretty, jsonMinify: jsonMinify,
     jsonSortDeep: jsonSortDeep, summarize: summarize, innerJson: innerJson, jsonDiff: jsonDiff, shortVal: shortVal, diffReport: diffReport,
-    parseRegexLiteral: parseRegexLiteral, advanceIndex: advanceIndex, reFindAll: reFindAll, reReplace: reReplace, reHighlight: reHighlight,
+    parseRegexLiteral: parseRegexLiteral, advanceIndex: advanceIndex, reFindAll: reFindAll, reRisk: reRisk, reReplace: reReplace, reHighlight: reHighlight,
     utf8: utf8, bytesToB64: bytesToB64, bytesToHex: bytesToHex, b64ToBytes: b64ToBytes,
     b64Encode: b64Encode, b64Decode: b64Decode, urlEncode: urlEncode, urlDecode: urlDecode, parseUrl: parseUrl, paramsToObject: paramsToObject,
     jwtDecode: jwtDecode,
-    fmtLocal: fmtLocal, fmtUTC: fmtUTC, fmtLocalInput: fmtLocalInput, fmtOffset: fmtOffset, weekday: weekday,
+    fmtLocal: fmtLocal, fmtUTC: fmtUTC, isoUTC: isoUTC, fmtLocalInput: fmtLocalInput, fmtOffset: fmtOffset, weekday: weekday,
     parseTsInput: parseTsInput, fromLocalInput: fromLocalInput, relTime: relTime,
     convertCase: convertCase, jsonEscape: jsonEscape, jsonUnescape: jsonUnescape, htmlEscape: htmlEscape, htmlUnescape: htmlUnescape,
     unicodeEscape: unicodeEscape, unicodeUnescape: unicodeUnescape, textStats: textStats,
-    md5: md5, sha1: sha1, sha256: sha256, hmac: hmac, uuid4: uuid4, uuid7: uuid7
+    localZone: localZone, validZone: validZone, wallOf: wallOf, instantOf: instantOf, fmtZoned: fmtZoned, fmtOff: fmtOff,
+    parseColor: parseColor, colorFormats: colorFormats, contrast: contrast, fixContrast: fixContrast, luminance: luminance,
+    cronParse: cronParse, cronNext: cronNext, cronDescribe: cronDescribe,
+    md5: md5, sha1: sha1, sha256: sha256, sha384: sha384, sha512: sha512, hmac: hmac, digest: digest, HASHES: HASHES, hexToBytes: hexToBytes, decodeUtf8: decodeUtf8, uuid4: uuid4, uuid7: uuid7
+  };
+})();
+
+/* Text diff engine (from Change Lens): line diff (Myers, linear space, with a cost cap),
+ * hunk boundary compaction, hunks with context, word/char diff inside
+ * changed lines, and unified-diff text. Pure functions, no DOM. */
+var DKDiff = (function () {
+  'use strict';
+
+  // ---- lines -------------------------------------------------------------
+
+  // text -> { lines, eols, trailing }. eols[i] is the break after lines[i]
+  // ('\n', '\r\n', '\r' or '' for a last line without one).
+  function splitLines(text) {
+    var lines = [], eols = [], n = text.length, start = 0, i = 0;
+    while (i < n) {
+      var c = text.charCodeAt(i);
+      if (c === 10 || c === 13) {
+        lines.push(text.slice(start, i));
+        if (c === 13 && i + 1 < n && text.charCodeAt(i + 1) === 10) { eols.push('\r\n'); i += 2; }
+        else { eols.push(c === 13 ? '\r' : '\n'); i += 1; }
+        start = i;
+      } else i += 1;
+    }
+    var trailing = n > 0;
+    if (start < n) { lines.push(text.slice(start)); eols.push(''); trailing = false; }
+    return { lines: lines, eols: eols, trailing: trailing };
+  }
+
+  // 'LF' | 'CRLF' | 'CR' | 'mixed' | '' (no line breaks at all)
+  function eolStyle(eols) {
+    var lf = 0, crlf = 0, cr = 0;
+    for (var i = 0; i < eols.length; i++) {
+      var e = eols[i];
+      if (e === '\n') lf++; else if (e === '\r\n') crlf++; else if (e === '\r') cr++;
+    }
+    var kinds = (lf ? 1 : 0) + (crlf ? 1 : 0) + (cr ? 1 : 0);
+    if (kinds === 0) return '';
+    if (kinds > 1) return 'mixed';
+    return lf ? 'LF' : crlf ? 'CRLF' : 'CR';
+  }
+
+  function normWs(s) { return s.replace(/\s+/g, ' ').trim(); }
+
+  // ---- core: change marks for two int sequences ----------------------------
+
+  // Split point of a[aLo,aHi) x b[bLo,bHi) on an optimal path (Myers'
+  // bisection, after diff-match-patch), or on the furthest-reaching path when
+  // the edit cost passes `cap`. Returns [x, y] relative to the region, or null.
+  function bisect(a, aLo, aHi, b, bLo, bHi, cap) {
+    var N = aHi - aLo, M = bHi - bLo;
+    var maxD = (N + M + 1) >> 1, vOff = maxD, vLen = 2 * maxD + 2;
+    var v1 = new Int32Array(vLen), v2 = new Int32Array(vLen);
+    v1.fill(-1); v2.fill(-1);
+    v1[vOff + 1] = 0; v2[vOff + 1] = 0;
+    var delta = N - M, front = (delta & 1) !== 0;
+    var k1s = 0, k1e = 0, k2s = 0, k2e = 0;
+    var bestX = -1, bestY = -1, bestS = -1;
+    for (var d = 0; d < maxD; d++) {
+      for (var k1 = -d + k1s; k1 <= d - k1e; k1 += 2) {
+        var i1 = vOff + k1, x1;
+        if (k1 === -d || (k1 !== d && v1[i1 - 1] < v1[i1 + 1])) x1 = v1[i1 + 1];
+        else x1 = v1[i1 - 1] + 1;
+        var y1 = x1 - k1;
+        while (x1 < N && y1 < M && a[aLo + x1] === b[bLo + y1]) { x1++; y1++; }
+        v1[i1] = x1;
+        if (x1 > N) k1e += 2;
+        else if (y1 > M) k1s += 2;
+        else {
+          if (x1 + y1 > bestS) { bestS = x1 + y1; bestX = x1; bestY = y1; }
+          if (front) {
+            var i2 = vOff + delta - k1;
+            if (i2 >= 0 && i2 < vLen && v2[i2] !== -1 && x1 >= N - v2[i2]) return [x1, y1];
+          }
+        }
+      }
+      for (var k2 = -d + k2s; k2 <= d - k2e; k2 += 2) {
+        var j2 = vOff + k2, x2;
+        if (k2 === -d || (k2 !== d && v2[j2 - 1] < v2[j2 + 1])) x2 = v2[j2 + 1];
+        else x2 = v2[j2 - 1] + 1;
+        var y2 = x2 - k2;
+        while (x2 < N && y2 < M && a[aHi - 1 - x2] === b[bHi - 1 - y2]) { x2++; y2++; }
+        v2[j2] = x2;
+        if (x2 > N) k2e += 2;
+        else if (y2 > M) k2s += 2;
+        else if (!front) {
+          var j1 = vOff + delta - k2;
+          if (j1 >= 0 && j1 < vLen && v1[j1] !== -1) {
+            var fx = v1[j1], fy = vOff + fx - j1;
+            if (fx >= N - x2) return [fx, fy];
+          }
+        }
+      }
+      if (d >= cap && bestS > 0 && bestS < N + M) return [bestX, bestY];
+    }
+    return null;
+  }
+
+  // Change marks for int sequences a, b: ca[i] = 1 when a[i] is not part of
+  // the common subsequence, likewise cb. `ids` is the number of distinct
+  // values (values are 0..ids-1).
+  function diffMarks(a, b, ids) {
+    var n = a.length, m = b.length;
+    var ca = new Uint8Array(n), cb = new Uint8Array(m);
+    var lo = 0;
+    while (lo < n && lo < m && a[lo] === b[lo]) lo++;
+    var ha = n, hb = m;
+    while (ha > lo && hb > lo && a[ha - 1] === b[hb - 1]) { ha--; hb--; }
+    if (lo === ha) { for (var q = lo; q < hb; q++) cb[q] = 1; return { ca: ca, cb: cb }; }
+    if (lo === hb) { for (var r = lo; r < ha; r++) ca[r] = 1; return { ca: ca, cb: cb }; }
+    // Drop values that do not occur on the other side: they are changes
+    // whatever the alignment, and the search gets much smaller.
+    var inA = new Uint8Array(ids), inB = new Uint8Array(ids), i, j;
+    for (i = lo; i < ha; i++) inA[a[i]] = 1;
+    for (j = lo; j < hb; j++) inB[b[j]] = 1;
+    var ra = [], rai = [], rb = [], rbi = [];
+    for (i = lo; i < ha; i++) { if (inB[a[i]]) { ra.push(a[i]); rai.push(i); } else ca[i] = 1; }
+    for (j = lo; j < hb; j++) { if (inA[b[j]]) { rb.push(b[j]); rbi.push(j); } else cb[j] = 1; }
+    var A = Int32Array.from(ra), B = Int32Array.from(rb);
+    var total = A.length + B.length;
+    var cap = Math.max(256, Math.ceil(2 * Math.sqrt(total)));
+    var stack = [0, A.length, 0, B.length];
+    while (stack.length) {
+      var bh = stack.pop(), bl = stack.pop(), ah = stack.pop(), al = stack.pop();
+      while (al < ah && bl < bh && A[al] === B[bl]) { al++; bl++; }
+      while (al < ah && bl < bh && A[ah - 1] === B[bh - 1]) { ah--; bh--; }
+      if (al === ah) { for (j = bl; j < bh; j++) cb[rbi[j]] = 1; continue; }
+      if (bl === bh) { for (i = al; i < ah; i++) ca[rai[i]] = 1; continue; }
+      var s = bisect(A, al, ah, B, bl, bh, cap);
+      if (!s || (s[0] === 0 && s[1] === 0) || (s[0] === ah - al && s[1] === bh - bl)) {
+        for (i = al; i < ah; i++) ca[rai[i]] = 1;
+        for (j = bl; j < bh; j++) cb[rbi[j]] = 1;
+        continue;
+      }
+      stack.push(al, al + s[0], bl, bl + s[1]);
+      stack.push(al + s[0], ah, bl + s[1], bh);
+    }
+    return { ca: ca, cb: cb };
+  }
+
+  // Slide each group of changed lines over equal neighbours so hunks start
+  // and end in the least surprising place: as far down as it goes, or the
+  // lowest spot where the group ends on a blank line (the classic "}"
+  // problem). Content of the unchanged lines keeps its order, so the result
+  // is still a valid diff.
+  function compact(keys, chg, blank) {
+    var n = keys.length, i = 0;
+    while (i < n) {
+      if (!chg[i]) { i++; continue; }
+      var start = i;
+      while (i < n && chg[i]) i++;
+      var end = i;
+      // how far up / down this group can slide
+      var up = 0;
+      while (start - up - 1 >= 0 && !chg[start - up - 1] && keys[start - up - 1] === keys[end - up - 1]) up++;
+      var down = 0;
+      while (end + down < n && !chg[end + down] && keys[start + down] === keys[end + down]) down++;
+      if (up === 0 && down === 0) continue;
+      var best = down, s;
+      if (blank) {
+        for (s = down; s >= -up; s--) { if (blank[end + s - 1]) { best = s; break; } }
+      }
+      if (best !== 0) {
+        for (s = start; s < end; s++) chg[s] = 0;
+        for (s = start + best; s < end + best; s++) chg[s] = 1;
+        i = end + best;
+        // a group moved down may now touch the next one: rescan from it
+        while (i < n && chg[i]) i++;
+      }
+    }
+  }
+
+  // marks -> runs [{t:'=', a, b, n} | {t:'-', a, b, n} | {t:'+', a, b, n}]
+  // (a, b = starting line in each file; a deletion comes before the
+  // insertion at the same spot).
+  function toRuns(ca, cb) {
+    var n = ca.length, m = cb.length, i = 0, j = 0, runs = [], s;
+    while (i < n || j < m) {
+      if (i < n && ca[i]) { s = i; while (i < n && ca[i]) i++; runs.push({ t: '-', a: s, b: j, n: i - s }); }
+      else if (j < m && cb[j]) { s = j; while (j < m && cb[j]) j++; runs.push({ t: '+', a: i, b: s, n: j - s }); }
+      else {
+        var si = i, sj = j;
+        while (i < n && j < m && !ca[i] && !cb[j]) { i++; j++; }
+        if (i === si) break; // cannot happen with consistent marks
+        runs.push({ t: '=', a: si, b: sj, n: i - si });
+      }
+    }
+    return runs;
+  }
+
+  // ---- lines diff ----------------------------------------------------------
+
+  // opts: { ignoreWs, eol } (eol: compare line endings too)
+  function diffLines(oldText, newText, opts) {
+    opts = opts || {};
+    var A = splitLines(oldText), B = splitLines(newText);
+    var map = new Map(), next = 0, blankOf = [];
+    function keyOf(line, eol) {
+      var k = opts.ignoreWs ? normWs(line) : line;
+      if (opts.eol && !opts.ignoreWs) k += '\u0000' + eol;
+      return k;
+    }
+    function ids(L) {
+      var out = new Int32Array(L.lines.length);
+      for (var i = 0; i < L.lines.length; i++) {
+        var k = keyOf(L.lines[i], L.eols[i]);
+        var id = map.get(k);
+        if (id === undefined) { id = next++; map.set(k, id); blankOf[id] = L.lines[i].trim() === '' ? 1 : 0; }
+        out[i] = id;
+      }
+      return out;
+    }
+    var a = ids(A), b = ids(B);
+    var mk = diffMarks(a, b, next);
+    var blankA = new Uint8Array(a.length), blankB = new Uint8Array(b.length), i;
+    for (i = 0; i < a.length; i++) blankA[i] = blankOf[a[i]];
+    for (i = 0; i < b.length; i++) blankB[i] = blankOf[b[i]];
+    compact(a, mk.ca, blankA);
+    compact(b, mk.cb, blankB);
+    var runs = toRuns(mk.ca, mk.cb);
+    var add = 0, del = 0;
+    for (i = 0; i < runs.length; i++) { if (runs[i].t === '+') add += runs[i].n; else if (runs[i].t === '-') del += runs[i].n; }
+    return {
+      a: A, b: B, runs: runs, add: add, del: del,
+      eolA: eolStyle(A.eols), eolB: eolStyle(B.eols)
+    };
+  }
+
+  // runs -> hunks with `ctx` lines of context around each change (ctx < 0:
+  // the whole file as one hunk). Each hunk: { a0, a1, b0, b1, rows } where
+  // a0..a1 / b0..b1 are the line spans it covers (a0 === a1 for a pure
+  // insertion: the spot it goes in) and rows are {k:' '|'-'|'+', a, b}
+  // (a / b = line index, or -1).
+  function hunksFor(res, ctx) {
+    var runs = res.runs, hunks = [], x, i, r;
+    function rowsOf(r, from, to, rows) {
+      for (var q = from; q < to; q++) {
+        if (r.t === '=') rows.push({ k: ' ', a: r.a + q, b: r.b + q });
+        else if (r.t === '-') rows.push({ k: '-', a: r.a + q, b: -1 });
+        else rows.push({ k: '+', a: -1, b: r.b + q });
+      }
+    }
+    function finish(rows, a0, b0) {
+      var na = 0, nb = 0, changed = false;
+      for (var q = 0; q < rows.length; q++) {
+        if (rows[q].a >= 0) na++;
+        if (rows[q].b >= 0) nb++;
+        if (rows[q].k !== ' ') changed = true;
+      }
+      return { a0: a0, a1: a0 + na, b0: b0, b1: b0 + nb, rows: rows, changed: changed };
+    }
+    if (ctx < 0) {
+      var all = [];
+      for (x = 0; x < runs.length; x++) rowsOf(runs[x], 0, runs[x].n, all);
+      return all.length ? [finish(all, 0, 0)] : [];
+    }
+    x = 0;
+    while (x < runs.length) {
+      if (runs[x].t === '=') { x++; continue; }
+      var fx = x, lx = x;
+      // extend the group while the equal stretch to the next change is short
+      for (;;) {
+        var y = lx + 1;
+        while (y < runs.length && runs[y].t !== '=') y++;
+        lx = y - 1;
+        if (y < runs.length - 1 && runs[y].n <= 2 * ctx) { lx = y + 1; continue; }
+        break;
+      }
+      var rows = [], a0, b0;
+      var pre = fx > 0 ? runs[fx - 1] : null, L = pre ? Math.min(ctx, pre.n) : 0;
+      if (L) { rowsOf(pre, pre.n - L, pre.n, rows); a0 = pre.a + pre.n - L; b0 = pre.b + pre.n - L; }
+      else { a0 = runs[fx].a; b0 = runs[fx].b; }
+      for (i = fx; i <= lx; i++) rowsOf(runs[i], 0, runs[i].n, rows);
+      var post = lx + 1 < runs.length ? runs[lx + 1] : null;
+      if (post) rowsOf(post, 0, Math.min(ctx, post.n), rows);
+      hunks.push(finish(rows, a0, b0));
+      x = lx + 1;
+    }
+    return hunks;
+  }
+
+  // ---- words inside a changed line --------------------------------------------
+
+  var CJK = '\\u3040-\\u30ff\\u3400-\\u4dbf\\u4e00-\\u9fff\\uf900-\\ufaff\\uac00-\\ud7af\\uff00-\\uffef';
+  var TOKEN_RE;
+  try {
+    TOKEN_RE = new RegExp('[' + CJK + ']|(?:(?![' + CJK + '])[\\p{L}\\p{N}\\p{M}_])+|[ \\t]+|[\\s\\S]', 'gu');
+  } catch (e) {
+    TOKEN_RE = new RegExp('[' + CJK + ']|[A-Za-z0-9_\\u00c0-\\u024f]+|[ \\t]+|[\\s\\S]', 'g');
+  }
+
+  function tokenize(s) {
+    TOKEN_RE.lastIndex = 0;
+    var out = [], m;
+    while ((m = TOKEN_RE.exec(s)) !== null) out.push(m[0]);
+    return out;
+  }
+
+  // Changed character ranges of two lines: { a: [[s,e],...], b: [...], same }
+  // where `same` is the share (0..1) of characters left unchanged.
+  function wordDiff(x, y) {
+    if (x === y) return { a: [], b: [], same: 1 };
+    if (!x.length || !y.length) {
+      return { a: x.length ? [[0, x.length]] : [], b: y.length ? [[0, y.length]] : [], same: 0 };
+    }
+    var tx = tokenize(x), ty = tokenize(y);
+    if (tx.length + ty.length > 20000) return { a: [[0, x.length]], b: [[0, y.length]], same: 0 };
+    var map = new Map(), next = 0;
+    function ids(t) {
+      var o = new Int32Array(t.length);
+      for (var i = 0; i < t.length; i++) {
+        var id = map.get(t[i]);
+        if (id === undefined) { id = next++; map.set(t[i], id); }
+        o[i] = id;
+      }
+      return o;
+    }
+    var ia = ids(tx), ib = ids(ty);
+    var mk = diffMarks(ia, ib, next);
+    cleanupTokens(tx, ty, mk.ca, mk.cb);
+    var ra = ranges(tx, mk.ca), rb = ranges(ty, mk.cb);
+    var changed = 0, k;
+    for (k = 0; k < ra.length; k++) changed += ra[k][1] - ra[k][0];
+    for (k = 0; k < rb.length; k++) changed += rb[k][1] - rb[k][0];
+    return { a: ra, b: rb, same: 1 - changed / (x.length + y.length) };
+  }
+
+  // Fold short equal stretches (a space, one punctuation mark, one or two
+  // characters) that sit between changes into the change, so a rewritten
+  // phrase reads as one block instead of confetti.
+  function cleanupTokens(tx, ty, ca, cb) {
+    var n = tx.length, m = ty.length, i = 0, j = 0;
+    var eqs = []; // [i0, i1, j0, j1]
+    while (i < n || j < m) {
+      if (i < n && ca[i]) { i++; continue; }
+      if (j < m && cb[j]) { j++; continue; }
+      var si = i, sj = j;
+      while (i < n && j < m && !ca[i] && !cb[j]) { i++; j++; }
+      if (i === si) break;
+      eqs.push([si, i, sj, j]);
+    }
+    for (var e = 0; e < eqs.length; e++) {
+      var q = eqs[e];
+      var beforeA = q[0] > 0 && ca[q[0] - 1], beforeB = q[2] > 0 && cb[q[2] - 1];
+      var afterA = q[1] < n && ca[q[1]], afterB = q[3] < m && cb[q[3]];
+      if (!(beforeA || beforeB) || !(afterA || afterB)) continue;
+      var len = 0, txt = '';
+      for (var t = q[0]; t < q[1]; t++) { len += tx[t].length; txt += tx[t]; }
+      if (len <= 2 || (q[1] - q[0] === 1 && /^\s+$/.test(txt))) {
+        for (t = q[0]; t < q[1]; t++) ca[t] = 1;
+        for (t = q[2]; t < q[3]; t++) cb[t] = 1;
+      }
+    }
+  }
+
+  function ranges(tokens, marks) {
+    var out = [], pos = 0, cur = null;
+    for (var i = 0; i < tokens.length; i++) {
+      var L = tokens[i].length;
+      if (marks[i]) {
+        if (cur && cur[1] === pos) cur[1] = pos + L;
+        else { cur = [pos, pos + L]; out.push(cur); }
+      }
+      pos += L;
+    }
+    return out;
+  }
+
+  // Which deleted line goes with which inserted line inside one change
+  // block. Returns pairs [[di, ii], ...] (indexes into the two arrays), in
+  // order. Lines too different to compare are left unpaired.
+  function pairLines(dels, ins) {
+    var nd = dels.length, ni = ins.length, pairs = [];
+    if (!nd || !ni) return pairs;
+    if (nd * ni > 2500) {
+      for (var z = 0; z < Math.min(nd, ni); z++) pairs.push([z, z]);
+      return pairs;
+    }
+    // similarity matrix on character bigrams (cheap), then an order-keeping
+    // alignment that maximises the total similarity.
+    var sim = [], i, j;
+    var grams = function (s) {
+      var m = new Map(); s = s.trim();
+      for (var k = 0; k < s.length - 1; k++) { var g = s.substr(k, 2); m.set(g, (m.get(g) || 0) + 1); }
+      return { m: m, n: Math.max(0, s.length - 1), s: s };
+    };
+    var gd = dels.map(grams), gi = ins.map(grams);
+    for (i = 0; i < nd; i++) {
+      sim.push([]);
+      for (j = 0; j < ni; j++) {
+        var A = gd[i], B = gi[j], v;
+        if (A.s === B.s) v = 1;
+        else if (!A.n || !B.n) v = A.s.length && B.s.length && (A.s.indexOf(B.s) >= 0 || B.s.indexOf(A.s) >= 0) ? 0.5 : 0;
+        else {
+          var common = 0;
+          B.m.forEach(function (cnt, g) { var c = A.m.get(g); if (c) common += Math.min(c, cnt); });
+          v = 2 * common / (A.n + B.n);
+        }
+        sim[i].push(v);
+      }
+    }
+    var TH = 0.3;
+    var S = [], P = [];
+    for (i = 0; i <= nd; i++) { S.push(new Float64Array(ni + 1)); P.push(new Int8Array(ni + 1)); }
+    for (i = 1; i <= nd; i++) {
+      for (j = 1; j <= ni; j++) {
+        var best = S[i - 1][j], how = 1;
+        if (S[i][j - 1] > best) { best = S[i][j - 1]; how = 2; }
+        var s = sim[i - 1][j - 1];
+        if (s >= TH && S[i - 1][j - 1] + s > best) { best = S[i - 1][j - 1] + s; how = 3; }
+        S[i][j] = best; P[i][j] = how;
+      }
+    }
+    i = nd; j = ni;
+    while (i > 0 && j > 0) {
+      if (P[i][j] === 3) { pairs.push([i - 1, j - 1]); i--; j--; }
+      else if (P[i][j] === 1) i--;
+      else j--;
+    }
+    pairs.reverse();
+    return pairs;
+  }
+
+
+  // ---- change blocks and reverting ---------------------------------------------
+
+  // Consecutive non-equal runs form one change block: the unit that can be
+  // kept or reverted. -> [{ a0, a1, b0, b1, r0, r1 }] (line spans, run span).
+  function blocksOf(res) {
+    var runs = res.runs, out = [], i = 0;
+    while (i < runs.length) {
+      if (runs[i].t === '=') { i++; continue; }
+      var s = i, a0 = runs[i].a, b0 = runs[i].b, a1 = a0, b1 = b0;
+      while (i < runs.length && runs[i].t !== '=') {
+        if (runs[i].t === '-') a1 = runs[i].a + runs[i].n; else b1 = runs[i].b + runs[i].n;
+        i++;
+      }
+      out.push({ a0: a0, a1: Math.max(a0, a1), b0: b0, b1: Math.max(b0, b1), r0: s, r1: i });
+    }
+    return out;
+  }
+
+  // The new text with the chosen blocks put back to the old text.
+  // res: diffLines result; revert(blockIndex) -> bool. Line breaks: the
+  // restored lines take the new text's style when it has one style (so a
+  // CRLF file stays CRLF); a mixed or break-less file keeps the old breaks.
+  // -> { text, lines } (lines = number of lines in the result)
+  function revertText(res, revert) {
+    var A = res.a, B = res.b, runs = res.runs, style = eolStyle(B.eols);
+    var target = style === 'LF' ? '\n' : style === 'CRLF' ? '\r\n' : style === 'CR' ? '\r' : null;
+    var L = [], E = [], alt = [], bi = -1, inBlock = false, rev = false, tailA = null, i, q;
+    function normA(e) { return e && target ? target : e; }
+    for (i = 0; i < runs.length; i++) {
+      var r = runs[i];
+      if (r.t === '=') {
+        inBlock = false;
+        for (q = 0; q < r.n; q++) { L.push(B.lines[r.b + q]); E.push(B.eols[r.b + q]); alt.push(normA(A.eols[r.a + q])); }
+        tailA = r.a + r.n === A.lines.length && r.b + r.n < B.lines.length ? normA(A.eols[r.a + r.n - 1]) : null;
+        continue;
+      }
+      if (!inBlock) { inBlock = true; bi++; rev = !!revert(bi); }
+      if (r.t === '-' && rev) for (q = 0; q < r.n; q++) { L.push(A.lines[r.a + q]); E.push(normA(A.eols[r.a + q])); alt.push(''); }
+      else if (r.t === '+' && !rev) { for (q = 0; q < r.n; q++) { L.push(B.lines[r.b + q]); E.push(B.eols[r.b + q]); alt.push(''); } tailA = null; }
+    }
+    // the old text ended on an unchanged line and everything the new text
+    // added after it was reverted: end the way the old text ended
+    if (tailA !== null && L.length) E[L.length - 1] = tailA;
+    // a line that ended the file on one side may now have lines after it
+    var fill = target || (eolStyle(A.eols) === 'CRLF' ? '\r\n' : '\n');
+    var out = [];
+    for (i = 0; i < L.length; i++) {
+      var e = E[i];
+      if (e === '' && i < L.length - 1) e = alt[i] || fill;
+      out.push(L[i], e);
+    }
+    return { text: out.join(''), lines: L.length };
+  }
+
+  // ---- unified diff text -------------------------------------------------------
+
+  function hunkHeader(hk) {
+    var ac = hk.a1 - hk.a0, bc = hk.b1 - hk.b0;
+    var as = ac === 0 ? hk.a0 : hk.a0 + 1, bs = bc === 0 ? hk.b0 : hk.b0 + 1;
+    return '@@ -' + as + (ac === 1 ? '' : ',' + ac) + ' +' + bs + (bc === 1 ? '' : ',' + bc) + ' @@';
+  }
+
+  // res: diffLines result; hunks: from hunksFor; opts: { from, to, maxChars }
+  // -> { text, cut } (cut = number of hunks left out for length)
+  function unified(res, hunks, opts) {
+    opts = opts || {};
+    var out = [];
+    if (opts.from !== undefined) out.push('--- ' + opts.from);
+    if (opts.to !== undefined) out.push('+++ ' + opts.to);
+    var max = opts.maxChars || Infinity, len = 0, cut = 0, i;
+    for (i = 0; i < out.length; i++) len += out[i].length + 1;
+    for (var h = 0; h < hunks.length; h++) {
+      var hk = hunks[h], part = [hunkHeader(hk)];
+      for (var r = 0; r < hk.rows.length; r++) {
+        var row = hk.rows[r];
+        if (row.k === '-') {
+          part.push('-' + res.a.lines[row.a]);
+          if (res.a.eols[row.a] === '') part.push('\\ No newline at end of file');
+        } else if (row.k === '+') {
+          part.push('+' + res.b.lines[row.b]);
+          if (res.b.eols[row.b] === '') part.push('\\ No newline at end of file');
+        } else {
+          part.push(' ' + res.b.lines[row.b]);
+        }
+      }
+      var plen = 0;
+      for (i = 0; i < part.length; i++) plen += part[i].length + 1;
+      if (len + plen > max) {
+        if (h === 0) {
+          // not even one hunk fits: keep its first lines
+          for (i = 0; i < part.length && len + part[i].length + 1 <= max - 2; i++) { out.push(part[i]); len += part[i].length + 1; }
+          out.push('\u2026');
+          cut = hunks.length - 1;
+          return { text: out.join('\n'), cut: cut, partial: true };
+        }
+        cut = hunks.length - h; break;
+      }
+      len += plen;
+      for (i = 0; i < part.length; i++) out.push(part[i]);
+    }
+    return { text: out.join('\n'), cut: cut };
+  }
+
+  // Apply runs to the old lines (used by tests and as a self-check).
+  function applyRuns(res) {
+    var out = [];
+    for (var i = 0; i < res.runs.length; i++) {
+      var r = res.runs[i];
+      if (r.t === '=' ) for (var k = 0; k < r.n; k++) out.push(res.b.lines[r.b + k]);
+      else if (r.t === '+') for (var q = 0; q < r.n; q++) out.push(res.b.lines[r.b + q]);
+    }
+    return out;
+  }
+
+  return {
+    splitLines: splitLines, eolStyle: eolStyle, normWs: normWs,
+    diffMarks: diffMarks, compact: compact, toRuns: toRuns,
+    diffLines: diffLines, hunksFor: hunksFor, hunkHeader: hunkHeader,
+    tokenize: tokenize, wordDiff: wordDiff, pairLines: pairLines,
+    unified: unified, applyRuns: applyRuns,
+    blocksOf: blocksOf, revertText: revertText
   };
 })();
 
 /* ==========================================================================
  * Page state
  * ========================================================================== */
-const TABS = ['json', 're', 'ts', 'code', 'text'];
+const TABS = ['json', 'diff', 're', 'ts', 'cron', 'code', 'text', 'color'];
 const STORE_KEY = 'dev-kit:state';
 const FIELD_CAP = 200000; // longer inputs are not remembered
 // Remembered across reopen (user storage, this person only). Encode / JWT / hash / escape inputs are
 // deliberately left out: they often hold tokens and secrets.
-const SAVED_FIELDS = ['json-in', 'diff-a', 'diff-b', 're-pattern', 're-flags', 're-text', 're-repl', 'ts-input', 'ts-dt', 'case-in'];
+const SAVED_FIELDS = ['json-in', 'diff-a', 'diff-b', 're-pattern', 're-flags', 're-text', 're-repl', 'ts-input', 'ts-dt', 'case-in',
+  'td-a', 'td-b', 'cron-in', 'color-in', 'color-bg'];
 
 const state = {
   zh: true,
@@ -1383,7 +3131,15 @@ const state = {
   hashFmt: 'hex',
   escKind: 'json',
   uuidVer: '4',
+  tdCtx: '3',
+  tdText: '',
+  tdTimer: 0,
+  cronTimer: 0,
+  cronTimes: [],
+  colorFix: '',
   reTimer: 0,
+  cronTick: 0,
+  colorTimer: 0,
   hashTimer: 0,
   saveTimer: 0,
   hashSeq: 0,
@@ -1450,7 +3206,7 @@ function collectState() {
     if (v && v.length <= FIELD_CAP) fields[id] = v;
   }
   return {
-    v: 2, tab: state.tab, jmode: state.jmode, indent: state.indent, lastJsonMode: state.lastJsonMode,
+    v: 3, tab: state.tab, tdCtx: state.tdCtx, tdWs: $('td-ws').checked, jmode: state.jmode, indent: state.indent, lastJsonMode: state.lastJsonMode,
     tsUnit: state.tsUnit, dtUtc: $('ts-dt-utc').checked, b64Url: $('b64-url').checked,
     urlMode: state.urlMode, urlPlus: $('url-plus').checked, hashFmt: state.hashFmt, escKind: state.escKind,
     uuidVer: state.uuidVer, uuidCount: $('uuid-count').value, uuidUpper: $('uuid-upper').checked, uuidNodash: $('uuid-nodash').checked,
@@ -1485,6 +3241,8 @@ async function loadSaved() {
     if (['hex', 'HEX', 'b64'].indexOf(s.hashFmt) >= 0) state.hashFmt = s.hashFmt;
     if (['json', 'html', 'unicode'].indexOf(s.escKind) >= 0) state.escKind = s.escKind;
     if (s.uuidVer === '4' || s.uuidVer === '7') state.uuidVer = s.uuidVer;
+    if (s.tdCtx === '3' || s.tdCtx === 'all') state.tdCtx = s.tdCtx;
+    $('td-ws').checked = !!s.tdWs;
     $('ts-dt-utc').checked = !!s.dtUtc;
     $('b64-url').checked = !!s.b64Url;
     $('url-plus').checked = !!s.urlPlus;
@@ -1514,6 +3272,9 @@ function rerunAll() {
   if (state.urlLast === 'parse') doUrlParse(); else if (state.urlLast !== undefined && $('url-in').value) doUrl(state.urlLast === 'enc');
   if (state.escLast !== undefined && $('esc-in').value) doEsc(state.escLast);
   renderUuidNote();
+  runTextDiff();
+  runCron();
+  runColor();
 }
 
 /* ==========================================================================
@@ -1529,7 +3290,28 @@ function setTab(tab) {
     b.tabIndex = t === tab ? 0 : -1;
   }
   if (tab === 'ts') tickNow();
+  if (tab === 'cron') renderCronNext();
+  revealTab($('tb-' + tab));
+  updateTabFade();
   scheduleSave();
+}
+
+// Scroll the tab strip (only it: scrollIntoView could scroll Mira around the frame) so a tab is in view.
+function revealTab(b) {
+  const t = $('tabs');
+  if (!b || t.scrollWidth <= t.clientWidth) return;
+  const pad = 28;
+  const left = b.offsetLeft, right = left + b.offsetWidth;
+  if (left - pad < t.scrollLeft) t.scrollLeft = Math.max(0, left - pad);
+  else if (right + pad > t.scrollLeft + t.clientWidth) t.scrollLeft = right + pad - t.clientWidth;
+}
+
+// Soft edges on the tab strip when some tabs are scrolled out of view.
+function updateTabFade() {
+  const t = $('tabs');
+  const more = t.scrollWidth - t.clientWidth > 2;
+  t.classList.toggle('fade-l', more && t.scrollLeft > 2);
+  t.classList.toggle('fade-r', more && t.scrollLeft < t.scrollWidth - t.clientWidth - 2);
 }
 
 function setJMode(mode) {
@@ -1555,6 +3337,7 @@ function syncSegs() {
   syncSeg('hash-fmt', state.hashFmt);
   syncSeg('esc-kind', state.escKind);
   syncSeg('uuid-ver', state.uuidVer);
+  syncSeg('td-ctx', state.tdCtx);
 }
 function onSeg(id, fn) {
   $(id).addEventListener('click', function (ev) {
@@ -1594,6 +3377,53 @@ function renderChrome() {
   $('tb-ts').textContent = T('时间戳', 'Timestamp');
   $('tb-code').textContent = T('编解码', 'Encode');
   $('tb-text').textContent = T('文本 · 哈希', 'Text · Hash');
+  $('tb-diff').textContent = T('文本对比', 'Diff');
+  $('tb-color').textContent = T('颜色', 'Color');
+  $('tb-cron').title = T('Cron 表达式解读', 'Cron expression explainer');
+
+  // Text diff
+  $('td-lbl-a').textContent = T('原文（A）', 'Original (A)');
+  $('td-lbl-b').textContent = T('新文（B）', 'Changed (B)');
+  $('td-a').placeholder = T('粘贴原来的文本、代码或配置…', 'Paste the original text, code or config…');
+  $('td-b').placeholder = T('粘贴修改后的版本…', 'Paste the changed version…');
+  $('td-run').textContent = T('对比', 'Compare');
+  $('td-ctx').querySelector('[data-v="3"]').textContent = T('只看改动', 'Changes only');
+  $('td-ctx').querySelector('[data-v="3"]').title = T('每处改动前后各留 3 行', '3 lines of context around each change');
+  $('td-ctx').querySelector('[data-v="all"]').textContent = T('全文', 'Whole text');
+  $('td-ws-l').textContent = T('忽略空白差异', 'Ignore whitespace');
+  $('td-swap').title = T('交换两侧', 'Swap sides');
+  $('td-clear').textContent = T('清空', 'Clear');
+  $('td-copy').textContent = T('复制 diff', 'Copy diff');
+  $('td-copy').title = T('复制为统一格式（unified diff）', 'Copy as a unified diff');
+  $('td-send').textContent = T('→ 输入框', '→ Composer');
+  $('td-send').title = T('以 ```diff 代码块追加到当前会话的输入框（不发送）', 'Append as a ```diff block to the active composer (not sent)');
+
+  // Cron
+  $('cron-in').placeholder = T('cron 表达式，如 */15 9-17 * * 1-5（5 段；6 段时第一段是秒）', 'cron expression, e.g. */15 9-17 * * 1-5 (5 fields; 6 = seconds first)');
+  const cp = $('cron-preset');
+  cp.textContent = '';
+  CRON_PRESETS.forEach(function (p, i) {
+    const o = el('option', null, p[0] ? p[0] + ' — ' + T(p[1], p[2]) : T(p[1], p[2]));
+    o.value = String(i);
+    cp.appendChild(o);
+  });
+  $('cron-copy').textContent = T('复制说明', 'Copy');
+  $('cron-next-t').textContent = T('接下来 10 次运行', 'Next 10 runs');
+  $('cron-next-copy').textContent = T('复制列表', 'Copy list');
+
+  // Color
+  $('col-title').textContent = T('颜色转换', 'Color converter');
+  $('col-note').textContent = T('HEX / RGB / HSL / OKLCH 互转 · 点击结果复制', 'HEX / RGB / HSL / OKLCH · click a value to copy');
+  $('color-in').placeholder = T('#4f46e5、rgb(79 70 229)、hsl(…)、oklch(…)、颜色名…', '#4f46e5, rgb(79 70 229), hsl(…), oklch(…), a CSS name…');
+  $('color-pick').title = T('取色器', 'Color picker');
+  $('color-bg-pick').title = T('取色器', 'Color picker');
+  $('ct-title').textContent = T('对比度检查（上面的颜色作文字色）', 'Contrast check (the color above as text)');
+  $('color-bg').placeholder = T('背景色，如 #ffffff', 'background, e.g. #ffffff');
+  $('ct-swap').title = T('交换文字色和背景色', 'Swap text and background');
+  $('ct-fix-use').textContent = T('用这个颜色', 'Use it');
+  $('ct-big').textContent = T('大号文字 Aa', 'Large text Aa');
+  $('ct-norm').textContent = T('正文示例：快速的棕色狐狸跳过懒狗 The quick brown fox 0123', 'Body text: The quick brown fox jumps over the lazy dog 0123');
+
 
   // JSON
   $('jm-format').textContent = T('格式化 / 校验', 'Format / validate');
@@ -1710,48 +3540,21 @@ function renderChrome() {
 /* ==========================================================================
  * JSON tab
  * ========================================================================== */
-const JSON_ERR = {
-  eof: ['内容意外结束（缺少右括号或引号？）', 'unexpected end of input (missing a bracket or quote?)'],
-  token: ['无法识别的词（只允许 true / false / null）', 'unknown word (only true / false / null are allowed)'],
-  number: ['数字格式不对', 'invalid number'],
-  leadingZero: ['数字不能以 0 开头', 'numbers cannot have leading zeros'],
-  unterminated: ['字符串没有结束（缺少右引号，或字符串里有换行）', 'unterminated string (missing quote, or a raw line break inside)'],
-  uescape: ['\\u 后面要跟 4 位十六进制', '\\u must be followed by 4 hex digits'],
-  escape: ['无效的转义字符', 'invalid escape'],
-  ctrl: ['字符串里有未转义的控制字符（如 Tab）', 'unescaped control character in a string (e.g. a tab)'],
-  trailingComma: ['多余的逗号（JSON 不允许尾随逗号）', 'trailing comma (JSON does not allow it)'],
-  singleQuote: ['JSON 只能用双引号', 'JSON strings and keys need double quotes'],
-  comment: ['JSON 不支持注释', 'JSON does not allow comments'],
-  propName: ['这里应是用双引号括起的键名', 'expected a property name in double quotes'],
-  colon: ['键名后面缺少冒号 :', "expected ':' after the property name"],
-  commaObj: ['缺少逗号 , 或右花括号 }', "expected ',' or '}'"],
-  commaArr: ['缺少逗号 , 或右方括号 ]', "expected ',' or ']'"],
-  char: ['意外的字符', 'unexpected character'],
-  trailing: ['JSON 值结束后还有多余内容', 'extra content after the JSON value'],
-  bom: ['开头有 BOM（\\uFEFF），请去掉', 'starts with a BOM (\\uFEFF) — remove it']
-};
-
 function describeJsonErr(err) {
   if (!err) return '';
-  const m = JSON_ERR[err.code];
-  let msg = m ? T(m[0], m[1]) : err.message;
-  if ((err.code === 'char' || err.code === 'token') && err.ch) msg += ' ' + JSON.stringify(err.ch);
-  return T('第 ' + err.line + ' 行，第 ' + err.col + ' 列：', 'Line ' + err.line + ', column ' + err.col + ': ') + msg;
+  const t = CORE.jsonErrText(err);
+  return T('第 ' + err.line + ' 行，第 ' + err.col + ' 列：', 'Line ' + err.line + ', column ' + err.col + ': ') + (state.zh ? t[0] : t[1]);
 }
 
 // Error text plus the broken line with a caret under the column.
 function fillJsonError(box, err, src, prefix) {
   box.textContent = '';
   box.appendChild(document.createTextNode((prefix || '') + describeJsonErr(err)));
-  const lines = String(src).split('\n');
-  const lineText = (lines[err.line - 1] || '').replace(/\r$/, '');
-  if (!lineText) return;
-  let start = 0, colIdx = err.col - 1;
-  if (lineText.length > 120) { start = Math.max(0, colIdx - 60); }
-  const seg = lineText.slice(start, start + 120).replace(/\t/g, ' ');
+  const ctx = CORE.errContext(src, err.line, err.col);
+  if (!ctx) return;
   const pre = el('span', 'errline');
-  pre.appendChild(document.createTextNode((start > 0 ? '…' : '') + seg + (start + 120 < lineText.length ? '…' : '') + '\n'));
-  pre.appendChild(el('span', 'caret', ' '.repeat(Math.max(0, colIdx - start + (start > 0 ? 1 : 0))) + '^'));
+  pre.appendChild(document.createTextNode(ctx.text + '\n'));
+  pre.appendChild(el('span', 'caret', ctx.caret));
   box.appendChild(pre);
 }
 
@@ -1931,39 +3734,117 @@ function toggleFlag(f) {
   scheduleSave();
 }
 
+// A pattern flagged as a ReDoS risk runs in a throw-away Worker: if it backtracks for too long the
+// Worker is killed and the page stays responsive. (Mira allows blob: workers in plugin pages.)
+const RE_WORKER_SRC = [
+  'function adv(s,i,u){if(!u||i+1>=s.length)return i+1;var c=s.charCodeAt(i);if(c>=0xD800&&c<=0xDBFF){var d=s.charCodeAt(i+1);if(d>=0xDC00&&d<=0xDFFF)return i+2;}return i+1;}',
+  'self.onmessage=function(e){var d=e.data,out=[],re,m,trunc=false;',
+  'try{re=new RegExp(d.p,d.f.indexOf("g")>=0?d.f:d.f+"g");}catch(x){postMessage({error:String(x&&x.message||x)});return;}',
+  'var u=d.f.indexOf("u")>=0||d.f.indexOf("v")>=0;',
+  'while((m=re.exec(d.t))!==null){out.push({index:m.index,end:m.index+m[0].length,text:m[0],',
+  'groups:m.slice(1).map(function(g){return g===undefined?null:g;}),',
+  'named:m.groups?Object.keys(m.groups).map(function(k){return[k,m.groups[k]===undefined?null:m.groups[k]];}):null,',
+  'indices:m.indices?Array.prototype.map.call(m.indices,function(p){return p?[p[0],p[1]]:null;}):null});',
+  'if(m[0]==="")re.lastIndex=adv(d.t,re.lastIndex,u);if(out.length>=d.max){trunc=re.exec(d.t)!==null;break;}}',
+  'var rep=null;if(d.r!==null&&out.length){try{rep=d.t.replace(new RegExp(d.p,d.f),d.r);}catch(x){}}',
+  'postMessage({ok:true,matches:out,truncated:trunc,global:d.f.indexOf("g")>=0,replaced:rep});};'
+].join('\n');
+let reWorker = null, reWorkerTimer = 0, reWorkerUrl = '';
+function stopReWorker() {
+  clearTimeout(reWorkerTimer);
+  if (reWorker) { try { reWorker.terminate(); } catch (e) {} reWorker = null; }
+}
+function runReInWorker(job, done) {
+  stopReWorker();
+  let w;
+  try {
+    if (!reWorkerUrl) reWorkerUrl = URL.createObjectURL(new Blob([RE_WORKER_SRC], { type: 'text/javascript' }));
+    w = new Worker(reWorkerUrl);
+  } catch (e) { done({ noWorker: true }); return; }
+  reWorker = w;
+  w.onmessage = function (ev) { if (reWorker !== w) return; stopReWorker(); done(ev.data || {}); };
+  w.onerror = function (ev) { if (reWorker !== w) return; if (ev && ev.preventDefault) ev.preventDefault(); stopReWorker(); done({ noWorker: true }); };
+  reWorkerTimer = setTimeout(function () { if (reWorker !== w) return; stopReWorker(); done({ timeout: true }); }, 2000);
+  w.postMessage(job);
+}
+
 function runRe() {
   const pat = $('re-pattern').value;
   const flags = $('re-flags').value.trim();
   const text = $('re-text').value;
-  const preview = $('re-preview');
-  const matchesEl = $('re-matches');
-  const replOut = $('re-repl-out');
+  stopReWorker();
   syncFlagButtons();
-  preview.textContent = '';
-  matchesEl.textContent = '';
-  show('re-preview', false);
-  show('re-repl-out', false);
-  show('re-repl-head', false);
-  show('re-err', false);
-  $('re-count').textContent = '';
-  $('re-count').className = 'info';
-  $('re-repl-note').textContent = '';
+  resetReOutput();
   show('re-empty', !pat || !text);
   if (!pat) {
     $('re-empty').textContent = T('在上面输入正则，下面粘贴测试文本：匹配会实时高亮，并列出每处的位置和捕获组。', 'Type a pattern above and paste text here: matches highlight as you type, with each one\'s position and groups listed.');
     return;
   }
-  const r = CORE.reFindAll(pat, flags, text);
+  try { new RegExp(pat, flags); } catch (e) {
+    const msg = e && e.message ? e.message : String(e);
+    $('re-err').textContent = T('正则有误：' + CORE.reErrZh(msg) + '\n', 'Invalid pattern: ') + msg;
+    show('re-err', true);
+    show('re-empty', false);
+    return;
+  }
+  const risk = CORE.reRisk(pat, flags);
+  if (risk) {
+    $('re-risk-t').textContent = T('⚠ 分组 ' + risk.snippet + ' 里有无上限的量词，外面又被重复（嵌套量词），遇到不匹配的文本可能回溯爆炸卡死（ReDoS）。这里在后台限时运行。',
+      '⚠ The group ' + risk.snippet + ' holds an unbounded quantifier and is itself repeated (nested quantifier): a near-miss can backtrack for ages (ReDoS). It runs here in the background with a time limit.');
+    show('re-risk', true);
+  }
+  if (!text) {
+    $('re-empty').textContent = T('正则有效 ✓ 粘贴测试文本看看匹配。', 'Pattern is valid ✓ — paste some text to test it.');
+    return;
+  }
+  const repl = $('re-repl').value;
+  const wantRepl = repl !== '' || document.activeElement === $('re-repl');
+  if (risk) {
+    $('re-count').textContent = T('运行中…', 'Running…');
+    runReInWorker({ p: pat, f: flags, t: text, max: 1000, r: wantRepl ? repl : null }, function (res) {
+      if ($('re-pattern').value !== pat || $('re-flags').value.trim() !== flags || $('re-text').value !== text) return;
+      $('re-count').textContent = '';
+      if (res.timeout || res.noWorker) {
+        show('re-empty', true);
+        $('re-count').className = 'info bad';
+        $('re-count').textContent = res.timeout ? T('✗ 超时', '✗ timed out') : '';
+        $('re-empty').textContent = res.timeout
+          ? T('2 秒内没有跑完，已强行停止：这个正则在这段文本上发生了灾难性回溯。请去掉嵌套的量词，或让内外两层不能匹配同样的字符。', 'Stopped after 2 seconds: this pattern backtracks catastrophically on this text. Remove the nested quantifier, or make the inner and outer parts unable to match the same characters.')
+          : T('这个环境不能在后台运行正则，为避免页面卡住没有执行。', 'This environment cannot run the pattern in the background, so it was not run to keep the page responsive.');
+        return;
+      }
+      if (res.error) { $('re-err').textContent = T('正则有误：', 'Invalid pattern: ') + res.error; show('re-err', true); show('re-empty', false); return; }
+      renderReResult(res, text, pat, flags, res.replaced === null ? null : { ok: true, result: res.replaced });
+    });
+    return;
+  }
+  const r = CORE.reFindAll(pat, flags, text, 1000);
   if (!r.ok) {
     $('re-err').textContent = T('正则有误：', 'Invalid pattern: ') + r.error;
     show('re-err', true);
     show('re-empty', false);
     return;
   }
-  if (!text) {
-    $('re-empty').textContent = T('正则有效 ✓ 粘贴测试文本看看匹配。', 'Pattern is valid ✓ — paste some text to test it.');
-    return;
-  }
+  renderReResult(r, text, pat, flags, wantRepl && r.matches.length ? CORE.reReplace(pat, flags, text, repl) : null);
+}
+
+function resetReOutput() {
+  $('re-preview').textContent = '';
+  $('re-matches').textContent = '';
+  show('re-preview', false);
+  show('re-repl-out', false);
+  show('re-repl-head', false);
+  show('re-err', false);
+  show('re-risk', false);
+  $('re-count').textContent = '';
+  $('re-count').className = 'info';
+  $('re-repl-note').textContent = '';
+}
+
+function renderReResult(r, text, pat, flags, rr) {
+  const preview = $('re-preview');
+  const matchesEl = $('re-matches');
+  show('re-empty', false);
   const n = r.matches.length;
   $('re-count').textContent = n
     ? (T('匹配 ' + n + (r.truncated ? '+' : '') + ' 处', n + (r.truncated ? '+' : '') + ' match' + (n === 1 ? '' : 'es')) + (r.truncated ? T('（只列前 1000 处）', ' (first 1000 listed)') : ''))
@@ -2010,14 +3891,11 @@ function runRe() {
   // replacement preview: shown once there is something to replace, or the field was touched
   const repl = $('re-repl').value;
   if (!r.global && n) $('re-repl-note').textContent = T('未开 g，只替换第一处', 'no g flag: only the first match is replaced');
-  if (n && (repl !== '' || document.activeElement === $('re-repl'))) {
-    const rr = CORE.reReplace(pat, flags, text, repl);
-    if (rr.ok) {
-      replOut.textContent = rr.result;
-      $('re-repl-info').textContent = T('替换了 ' + (r.global ? n + (r.truncated ? '+' : '') : 1) + ' 处', (r.global ? n + (r.truncated ? '+' : '') : 1) + ' replaced') + (repl === '' ? T('（删除）', ' (deleted)') : '');
-      show('re-repl-out', true);
-      show('re-repl-head', true);
-    }
+  if (n && rr && rr.ok) {
+    $('re-repl-out').textContent = rr.result;
+    $('re-repl-info').textContent = T('替换了 ' + (r.global ? n + (r.truncated ? '+' : '') : 1) + ' 处', (r.global ? n + (r.truncated ? '+' : '') : 1) + ' replaced') + (repl === '' ? T('（删除）', ' (deleted)') : '');
+    show('re-repl-out', true);
+    show('re-repl-head', true);
   }
 }
 
@@ -2093,7 +3971,7 @@ function renderTsInput() {
   else how = T('按' + UNIT_NAME[r.unit][0] + '解析', 'read as ' + UNIT_NAME[r.unit][1]) + (r.auto ? T('（自动）', ' (auto)') : '');
   box.appendChild(row(T('本地时间', 'Local'), CORE.fmtLocal(ms, subMs || r.unit !== 's') + ' ' + CORE.weekday(ms, state.zh), CORE.fmtOffset(ms)));
   box.appendChild(row('UTC', CORE.fmtUTC(ms, subMs || r.unit !== 's')));
-  box.appendChild(row('ISO 8601', new Date(ms).toISOString()));
+  box.appendChild(row('ISO 8601', CORE.isoUTC(ms)));
   box.appendChild(row('RFC 2822', new Date(ms).toUTCString()));
   box.appendChild(row(T('秒', 'Seconds'), String(Math.floor(ms / 1000))));
   box.appendChild(row(T('毫秒', 'Milliseconds'), String(Math.floor(ms))));
@@ -2114,7 +3992,7 @@ function renderDtInput() {
   }
   box.appendChild(row(T('秒', 'Seconds'), String(Math.floor(ms / 1000))));
   box.appendChild(row(T('毫秒', 'Milliseconds'), String(ms)));
-  box.appendChild(row('ISO 8601', new Date(ms).toISOString()));
+  box.appendChild(row('ISO 8601', CORE.isoUTC(ms)));
   box.appendChild(row(utc ? T('本地时间', 'Local') : 'UTC', utc ? CORE.fmtLocal(ms) + ' ' + CORE.weekday(ms, state.zh) : CORE.fmtUTC(ms), utc ? CORE.fmtOffset(ms) : null));
   box.appendChild(row(T('相对现在', 'Relative'), CORE.relTime(ms, Date.now(), state.zh)));
 }
@@ -2322,7 +4200,7 @@ async function runHash() {
   if (seq !== state.hashSeq) return;
   results.push([pre + 'SHA-1', s1 || (key ? CORE.hmac(CORE.sha1, key, msg) : CORE.sha1(msg))]);
   results.push([pre + 'SHA-256', s256 || (key ? CORE.hmac(CORE.sha256, key, msg) : CORE.sha256(msg))]);
-  results.push([pre + 'SHA-512', s512]);
+  results.push([pre + 'SHA-512', s512 || (key ? CORE.hmac('sha512', key, msg) : CORE.sha512(msg))]);
   out.textContent = '';
   for (const r of results) {
     if (r[1]) out.appendChild(row(r[0], fmtDigest(r[1])));
@@ -2375,6 +4253,343 @@ function renderUuidNote() {
   $('uuid-note').textContent = state.uuidVer === '7'
     ? T('v7：前 48 位是毫秒时间戳，可按生成时间排序', 'v7: the first 48 bits are a ms timestamp, so they sort by creation time')
     : T('v4：122 位随机数（crypto.getRandomValues）', 'v4: 122 random bits (crypto.getRandomValues)');
+}
+
+/* ==========================================================================
+ * Text diff tab (engine: DKDiff, ported from Change Lens)
+ * ========================================================================== */
+const TD_AUTO_MAX = 400000;   // both sides together: longer texts wait for the Compare button
+const TD_ROW_LIMIT = 4000;
+
+function scheduleTextDiff() {
+  clearTimeout(state.tdTimer);
+  const total = $('td-a').value.length + $('td-b').value.length;
+  if (total > TD_AUTO_MAX) { renderTdPending(); return; }
+  state.tdTimer = setTimeout(runTextDiff, 220);
+}
+
+function renderTdPending() {
+  $('td-view').textContent = '';
+  show('td-copy', false);
+  show('td-send', false);
+  show('td-note', false);
+  show('td-empty', true);
+  $('td-sum').textContent = '';
+  $('td-empty').textContent = T('文本较长，点「对比」开始。', 'Long texts: press Compare to run.');
+}
+
+function runTextDiff(force) {
+  const A = $('td-a').value, B = $('td-b').value;
+  const view = $('td-view');
+  view.textContent = '';
+  state.tdText = '';
+  show('td-copy', false);
+  show('td-send', false);
+  show('td-note', false);
+  $('td-sum').textContent = '';
+  $('td-sum').className = 'tdsum';
+  if (!A && !B) {
+    show('td-empty', true);
+    $('td-empty').textContent = T('左边贴原文、右边贴修改后的版本：逐行对比，改动的行里再标出改了哪几个词。适合对比配置、代码片段、接口返回、文案修改。',
+      'Paste the original on the left and the changed version on the right: a line diff, with the changed words marked inside each changed line. Good for configs, code, API responses and copy edits.');
+    return;
+  }
+  if (!force && A.length + B.length > TD_AUTO_MAX && !state.tdForce) { renderTdPending(); return; }
+  show('td-empty', false);
+  const ignoreWs = $('td-ws').checked;
+  const res = DKDiff.diffLines(A, B, { ignoreWs: ignoreWs });
+  const ctx = state.tdCtx === 'all' ? -1 : 3;
+  const hunks = DKDiff.hunksFor(res, ctx);
+  const changed = res.add || res.del;
+  // summary
+  const sum = $('td-sum');
+  if (!changed) {
+    sum.className = 'tdsum info ok';
+    sum.textContent = A === B ? T('✓ 两段文本完全相同', '✓ The two texts are identical') : T('✓ 除空白外完全相同', '✓ Identical apart from whitespace');
+  } else {
+    const nh = DKDiff.hunksFor(res, 0).length;
+    sum.appendChild(el('span', 'add', '+' + res.add));
+    sum.appendChild(document.createTextNode(' '));
+    sum.appendChild(el('span', 'del', '−' + res.del));
+    sum.appendChild(document.createTextNode(T(' 行 · ' + nh + ' 处改动', ' line' + (res.add + res.del === 1 ? '' : 's') + ' · ' + nh + ' change' + (nh === 1 ? '' : 's'))));
+  }
+  // notes: line endings, final newline
+  const notes = [];
+  if (res.eolA && res.eolB && res.eolA !== res.eolB) notes.push(T('换行符不同：A 是 ' + res.eolA + '，B 是 ' + res.eolB + '（对比时已忽略）', 'Line endings differ: A uses ' + res.eolA + ', B uses ' + res.eolB + ' (ignored here)'));
+  if (A && B && res.a.trailing !== res.b.trailing) notes.push(T((res.a.trailing ? 'B' : 'A') + ' 末尾没有换行', (res.a.trailing ? 'B' : 'A') + ' has no newline at the end'));
+  if (notes.length) { $('td-note').textContent = notes.join('\n'); show('td-note', true); }
+  if (!changed && state.tdCtx !== 'all') return;
+  // rows
+  const frag = document.createDocumentFragment();
+  let rows = 0, cutRows = 0;
+  for (const hk of hunks) {
+    if (ctx >= 0) frag.appendChild(tdRow('hh', '', '', '', DKDiff.hunkHeader(hk)));
+    const rs = hk.rows;
+    for (let i = 0; i < rs.length;) {
+      if (rs[i].k === ' ') {
+        if (rows < TD_ROW_LIMIT) frag.appendChild(tdRow('', rs[i].a + 1, rs[i].b + 1, ' ', res.b.lines[rs[i].b]));
+        else cutRows++;
+        rows++; i++;
+        continue;
+      }
+      // one change block: deletions then insertions
+      const dels = [], ins = [];
+      while (i < rs.length && rs[i].k === '-') dels.push(rs[i++]);
+      while (i < rs.length && rs[i].k === '+') ins.push(rs[i++]);
+      const dText = dels.map(function (r) { return res.a.lines[r.a]; });
+      const iText = ins.map(function (r) { return res.b.lines[r.b]; });
+      const markD = [], markI = [];
+      if (dels.length && ins.length) {
+        for (const pr of DKDiff.pairLines(dText, iText)) {
+          const wd = DKDiff.wordDiff(dText[pr[0]], iText[pr[1]]);
+          if (wd.same >= 0.25) { markD[pr[0]] = wd.a; markI[pr[1]] = wd.b; }
+        }
+      }
+      dels.forEach(function (r, k) {
+        if (rows < TD_ROW_LIMIT) frag.appendChild(tdRow('del', r.a + 1, '', '−', dText[k], markD[k]));
+        else cutRows++;
+        rows++;
+      });
+      ins.forEach(function (r, k) {
+        if (rows < TD_ROW_LIMIT) frag.appendChild(tdRow('add', '', r.b + 1, '+', iText[k], markI[k]));
+        else cutRows++;
+        rows++;
+      });
+    }
+  }
+  if (cutRows) frag.appendChild(tdRow('more', '', '', '', T('……还有 ' + cutRows + ' 行未显示（复制 diff 可拿到全部）', '… ' + cutRows + ' more lines not shown (Copy diff has them all)')));
+  view.appendChild(frag);
+  if (changed) {
+    state.tdText = DKDiff.unified(res, ctx >= 0 ? hunks : DKDiff.hunksFor(res, 3), { from: 'a', to: 'b' }).text;
+    show('td-copy', true);
+    show('td-send', true);
+  }
+}
+
+function tdRow(kind, na, nb, sign, text, marks) {
+  const r = el('div', 'dl' + (kind ? ' ' + kind : ''));
+  r.setAttribute('role', 'row');
+  if (kind !== 'hh' && kind !== 'more') {
+    r.appendChild(el('span', 'ln', na === '' ? '' : String(na)));
+    r.appendChild(el('span', 'ln', nb === '' ? '' : String(nb)));
+    r.appendChild(el('span', 'sg', sign));
+  }
+  const tx = el('span', 'tx');
+  if (marks && marks.length) {
+    let pos = 0;
+    for (const m of marks) {
+      if (m[0] > pos) tx.appendChild(document.createTextNode(text.slice(pos, m[0])));
+      tx.appendChild(el('mark', null, text.slice(m[0], m[1])));
+      pos = m[1];
+    }
+    if (pos < text.length) tx.appendChild(document.createTextNode(text.slice(pos)));
+  } else tx.textContent = text;
+  if (!text && kind !== 'hh' && kind !== 'more') tx.appendChild(el('span', 'eol', ' '));
+  r.appendChild(tx);
+  return r;
+}
+
+/* ==========================================================================
+ * Cron tab
+ * ========================================================================== */
+const CRON_PRESETS = [
+  ['', '常用表达式…', 'Common schedules…'],
+  ['*/5 * * * *', '每 5 分钟', 'every 5 minutes'],
+  ['0 * * * *', '每小时整点', 'every hour'],
+  ['30 2 * * *', '每天 02:30', 'daily at 02:30'],
+  ['0 9 * * 1-5', '工作日 09:00', 'weekdays at 09:00'],
+  ['*/15 9-17 * * 1-5', '工作时间每 15 分钟', 'every 15 min in office hours'],
+  ['0 10 * * 1', '每周一 10:00', 'Mondays at 10:00'],
+  ['0 0 1 * *', '每月 1 日 00:00', '1st of the month'],
+  ['59 23 L * *', '每月最后一天 23:59', 'last day of the month'],
+  ['0 18 * * 5L', '每月最后一个周五 18:00', 'last Friday of the month'],
+  ['0 0 1 1,4,7,10 *', '每季度第一天', 'first day of each quarter'],
+  ['*/30 * * * * *', '每 30 秒（6 段，含秒）', 'every 30 s (6 fields)'],
+  ['@daily', '@daily 每天零点', '@daily']
+];
+const CRON_LABEL = {
+  sec: ['秒', 'second'], min: ['分', 'minute'], hour: ['时', 'hour'], dom: ['日', 'day'], mon: ['月', 'month'], dow: ['周', 'weekday'], year: ['年', 'year']
+};
+const CRON_ERR = {
+  empty_expr: ['表达式为空', 'Empty expression'],
+  reboot: ['@reboot 表示开机时运行一次，没有时间表', '@reboot runs once at startup; it has no schedule'],
+  macro: ['不认识的宏（可用 @yearly @monthly @weekly @daily @hourly）', 'Unknown macro (use @yearly @monthly @weekly @daily @hourly)'],
+  count: ['字段数不对：应为 5 段（分 时 日 月 周）、6 段（秒 分 时 日 月 周）或 7 段（再加年）', 'Wrong number of fields: 5 (min hour day month weekday), 6 (seconds first) or 7 (plus year)'],
+  range: ['超出范围', 'out of range'],
+  order: ['范围的起点大于终点', 'the range runs backwards'],
+  step: ['步长写法不对', 'bad step'],
+  step0: ['步长不能为 0', 'the step cannot be 0'],
+  question: ['? 只能用在「日」或「周」字段', '? only works in the day or weekday field'],
+  empty: ['有空项（多余的逗号？）', 'empty item (stray comma?)'],
+  value: ['无法识别的值', 'unreadable value']
+};
+
+function scheduleCron() {
+  clearTimeout(state.cronTimer);
+  state.cronTimer = setTimeout(function () { runCron(); scheduleSave(); }, 180);
+}
+
+function runCron() {
+  const raw = $('cron-in').value.trim();
+  show('cron-err', false);
+  show('cron-warn', false);
+  show('cron-out', false);
+  show('cron-next-card', false);
+  state.cronTimes = [];
+  if (!raw) {
+    show('cron-empty', true);
+    $('cron-empty').textContent = T('输入 cron 表达式，马上用中文和英文说明它什么时候运行，并列出接下来 10 次的本地时间。支持 5 段 / 6 段（含秒）/ Quartz 7 段、L W # ?、JAN–DEC / MON–SUN 和 @daily 之类的宏。',
+      'Type a cron expression to see when it runs, in words, plus the next 10 run times in your local time. 5 fields, 6 (seconds first), Quartz 7, L W # ?, JAN–DEC / MON–SUN names and @daily-style macros all work.');
+    return;
+  }
+  show('cron-empty', false);
+  const p = CORE.cronParse(raw);
+  if (!p.ok) {
+    const e = p.error;
+    const m = CRON_ERR[e.code] || CRON_ERR.value;
+    const where = e.field ? T('「' + CRON_LABEL[e.field][0] + '」字段 ' + e.token + '：', 'The ' + CRON_LABEL[e.field][1] + ' field (' + e.token + '): ') : '';
+    $('cron-err').textContent = where + T(m[0], m[1]) + (e.extra ? T('（允许 ' + e.extra + '）', ' (allowed ' + e.extra + ')') : '') + (e.code === 'count' ? T('，现在是 ' + e.token + ' 段', '; got ' + e.token) : '');
+    show('cron-err', true);
+    return;
+  }
+  const d = CORE.cronDescribe(p);
+  $('cron-desc').textContent = state.zh ? d.zh : d.en;
+  $('cron-desc2').textContent = (p.macro ? p.macro + ' = ' + p.normalized + ' · ' : '') + (state.zh ? d.en : d.zh);
+  state.cronDesc = (state.zh ? d.zh : d.en);
+  const names = p.count === 5 ? ['min', 'hour', 'dom', 'mon', 'dow'] : p.count === 6 ? ['sec', 'min', 'hour', 'dom', 'mon', 'dow'] : ['sec', 'min', 'hour', 'dom', 'mon', 'dow', 'year'];
+  const box = $('cron-fields');
+  box.textContent = '';
+  show('cron-out', true);
+  const n0 = names.length, wBox = box.clientWidth || 600;
+  box.style.gridTemplateColumns = 'repeat(' + (wBox / n0 >= 54 ? n0 : Math.ceil(n0 / 2)) + ', minmax(0, 1fr))';
+  for (const k of names) {
+    const c = el('div', 'cfield');
+    c.appendChild(el('b', null, p.fields[k].raw));
+    c.appendChild(el('span', null, T(CRON_LABEL[k][0], CRON_LABEL[k][1])));
+    box.appendChild(c);
+  }
+  show('cron-out', true);
+  const warns = [];
+  for (const w of p.warnings) {
+    if (w === 'domOrDow') warns.push(T('⚠ 「日」和「周」都限定了：标准 crontab 取「或」，满足任一就运行（Quartz 则要求其中一个写 ?）', '⚠ Both day and weekday are set: crontab runs when EITHER matches (Quartz wants one of them to be ?)'));
+    else if (w === 'seconds') warns.push(T('ℹ 6 段按「秒 分 时 日 月 周」理解（Spring、Quartz、node-cron）；Linux crontab 只认 5 段', 'ℹ 6 fields are read seconds-first (Spring, Quartz, node-cron); Linux crontab takes 5'));
+    else if (w === 'neverDay') warns.push(T('⚠ 所选月份里没有这一天，永远不会运行', '⚠ That day never occurs in the chosen months, so it never runs'));
+    else if (w === 'leapOnly') warns.push(T('ℹ 2 月 29 日只在闰年出现', 'ℹ Feb 29 only occurs in leap years'));
+  }
+  const n = CORE.cronNext(p, Date.now(), 10, '');
+  state.cronTimes = n.times;
+  if (n.skipped) warns.push(T('ℹ 有 ' + n.skipped + ' 个时刻落在夏令时跳过的那一小时，已略过', 'ℹ ' + n.skipped + ' time(s) fall in a skipped DST hour and were left out'));
+  if (!n.times.length && p.warnings.indexOf('neverDay') < 0) warns.push(T('⚠ 在可计算的范围内找不到下一次运行', '⚠ No upcoming run found'));
+  if (warns.length) { $('cron-warn').textContent = warns.join('\n'); show('cron-warn', true); }
+  renderCronNext();
+}
+
+function renderCronNext() {
+  const times = state.cronTimes || [];
+  show('cron-next-card', times.length > 0);
+  if (!times.length) return;
+  let zone = '';
+  try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  $('cron-tz').textContent = T('本地时间 · ', 'local time · ') + (zone ? zone + ' · ' : '') + CORE.fmtOffset(times[0]);
+  const box = $('cron-next');
+  box.textContent = '';
+  const now = Date.now();
+  times.forEach(function (t, i) {
+    const r = row('#' + (i + 1), CORE.fmtLocal(t) + ' ' + CORE.weekday(t, state.zh), CORE.relTime(t, now, state.zh));
+    box.appendChild(r);
+  });
+}
+
+/* ==========================================================================
+ * Color tab
+ * ========================================================================== */
+function scheduleColor() {
+  clearTimeout(state.colorTimer);
+  state.colorTimer = setTimeout(function () { runColor(); scheduleSave(); }, 120);
+}
+
+function cssOf(c) {
+  const f = CORE.colorFormats(c);
+  return f.rgb;
+}
+
+function runColor() {
+  const raw = $('color-in').value.trim();
+  const out = $('col-out');
+  out.textContent = '';
+  show('col-err', false);
+  show('col-warn', false);
+  $('col-sw').style.background = 'transparent';
+  let fg = null;
+  if (!raw) {
+    show('col-empty', true);
+    $('col-empty').textContent = T('输入任意 CSS 颜色（或用右边的取色器），一次给出 HEX、RGB、HSL、HSV、OKLCH、OKLab 写法；下面再填背景色就能查 WCAG 对比度。',
+      'Type any CSS color (or use the picker) to get HEX, RGB, HSL, HSV, OKLCH and OKLab at once; add a background below to check WCAG contrast.');
+  } else {
+    show('col-empty', false);
+    const c = CORE.parseColor(raw);
+    if (!c.ok) {
+      $('col-err').textContent = c.error === 'unsupported'
+        ? T('暂不支持 lab() / lch()（CIE），请用 oklab() / oklch()', 'lab() / lch() (CIE) are not supported yet; use oklab() / oklch()')
+        : T('无法识别的颜色：支持 #rgb / #rrggbb / #rrggbbaa、rgb()、hsl()、hwb()、oklch()、oklab()、CSS 颜色名', 'Unrecognized color: #rgb / #rrggbb / #rrggbbaa, rgb(), hsl(), hwb(), oklch(), oklab() and CSS names work');
+      show('col-err', true);
+    } else {
+      fg = c;
+      const f = CORE.colorFormats(c);
+      $('col-sw').style.background = f.rgb;
+      if (!/^#?[0-9a-f]{3,8}$/i.test(raw) || raw.replace('#', '').length !== 6) { /* keep the picker near */ }
+      $('color-pick').value = f.hex.slice(0, 7);
+      for (const it of [['HEX', f.hex], ['RGB', f.rgb], [T('RGB 旧式', 'RGB (legacy)'), f.rgbLegacy], ['HSL', f.hsl], ['HSV', f.hsv], ['OKLCH', f.oklch], ['OKLab', f.oklab]]) out.appendChild(row(it[0], it[1]));
+      if (c.mapped) { $('col-warn').textContent = T('ℹ 这个 OKLCH 颜色超出了 sRGB 色域，HEX / RGB / HSL 是降低色度后最接近的可显示颜色', 'ℹ This OKLCH color is outside sRGB; HEX / RGB / HSL show the nearest displayable color (chroma reduced)'); show('col-warn', true); }
+    }
+  }
+  runContrast(fg);
+}
+
+function runContrast(fg) {
+  const raw = $('color-bg').value.trim();
+  show('ct-err', false);
+  show('ct-out', false);
+  show('ct-fixbar', false);
+  state.colorFix = '';
+  $('ct-sw').style.background = 'transparent';
+  if (!raw) return;
+  const bg = CORE.parseColor(raw);
+  if (!bg.ok) {
+    $('ct-err').textContent = T('无法识别的背景色', 'Unrecognized background color');
+    show('ct-err', true);
+    return;
+  }
+  const bf = CORE.colorFormats(bg);
+  $('ct-sw').style.background = bf.rgb;
+  $('color-bg-pick').value = bf.hex.slice(0, 7);
+  if (!fg) return;
+  const k = CORE.contrast(fg, bg);
+  const prev = $('ct-prev');
+  prev.style.background = bf.rgb;
+  prev.style.color = cssOf(fg);
+  $('ct-ratio').textContent = k.ratio.toFixed(2) + ' : 1';
+  const bx = $('ct-badges');
+  bx.textContent = '';
+  const B = [
+    [k.aa, T('AA 正文', 'AA text'), '4.5'], [k.aaLarge, T('AA 大字', 'AA large'), '3'],
+    [k.aaa, T('AAA 正文', 'AAA text'), '7'], [k.aaaLarge, T('AAA 大字', 'AAA large'), '4.5'], [k.ui, T('图标 / 控件', 'UI / icons'), '3']
+  ];
+  for (const b of B) {
+    const e = el('span', 'badge ' + (b[0] ? 'pass' : 'fail'), (b[0] ? '✓ ' : '✗ ') + b[1]);
+    e.title = '≥ ' + b[2] + ' : 1';
+    bx.appendChild(e);
+  }
+  show('ct-out', true);
+  if (!k.aa) {
+    const fx = CORE.fixContrast(fg, bg, 4.5);
+    if (fx && !fx.already) {
+      const hex = CORE.colorFormats(fx).hex;
+      state.colorFix = hex;
+      $('ct-fix').textContent = T('把文字色' + (fx.lighter ? '调亮' : '调暗') + '到 ' + hex + ' 可达 AA（色相不变）', (fx.lighter ? 'Lighten' : 'Darken') + ' the text to ' + hex + ' to reach AA (same hue)');
+      show('ct-fixbar', true);
+    }
+  }
 }
 
 /* ==========================================================================
@@ -2485,7 +4700,7 @@ function wire() {
   };
   copyBox('ts-now-sbox', function () { return String(Math.floor(Date.now() / 1000)); });
   copyBox('ts-now-msbox', function () { return String(Date.now()); });
-  copyBox('ts-now-isobox', function () { return new Date().toISOString(); });
+  copyBox('ts-now-isobox', function () { return CORE.isoUTC(Date.now()); });
   $('ts-input').addEventListener('input', renderTsInput);
   onSeg('ts-unit', function (v) { state.tsUnit = v; syncSeg('ts-unit', v); renderTsInput(); scheduleSave(); });
   $('ts-now-fill').addEventListener('click', function () {
@@ -2499,7 +4714,7 @@ function wire() {
   $('ts-dt-utc').addEventListener('change', function () { renderDtInput(); scheduleSave(); });
   $('ts-dt-now').addEventListener('click', function () {
     const now = Date.now();
-    $('ts-dt').value = $('ts-dt-utc').checked ? new Date(now).toISOString().slice(0, 19) : CORE.fmtLocalInput(now);
+    $('ts-dt').value = $('ts-dt-utc').checked ? CORE.isoUTC(now).slice(0, 19) : CORE.fmtLocalInput(now);
     renderDtInput();
     scheduleSave();
   });
@@ -2542,6 +4757,62 @@ function wire() {
   $('uuid-gen').addEventListener('click', genUuids);
   $('uuid-copy').addEventListener('click', function () { copyText($('uuid-out').textContent); });
 
+  // Text diff
+  for (const id of ['td-a', 'td-b']) {
+    $(id).addEventListener('input', scheduleTextDiff);
+    $(id).addEventListener('keydown', function (ev) { if (isMod(ev)) { ev.preventDefault(); runTextDiff(true); } });
+  }
+  $('td-run').addEventListener('click', function () { runTextDiff(true); });
+  onSeg('td-ctx', function (v) { state.tdCtx = v; syncSeg('td-ctx', v); runTextDiff(true); scheduleSave(); });
+  $('td-ws').addEventListener('change', function () { runTextDiff(true); scheduleSave(); });
+  $('td-swap').addEventListener('click', function () {
+    const a = $('td-a').value;
+    $('td-a').value = $('td-b').value;
+    $('td-b').value = a;
+    runTextDiff(true);
+    scheduleSave();
+  });
+  $('td-clear').addEventListener('click', function () { $('td-a').value = ''; $('td-b').value = ''; runTextDiff(); $('td-a').focus(); scheduleSave(); });
+  $('td-copy').addEventListener('click', function () { copyText(state.tdText); });
+  $('td-send').addEventListener('click', function () { sendToComposer(state.tdText, 'diff'); });
+
+  // Cron
+  $('cron-in').addEventListener('input', function () { $('cron-preset').value = '0'; scheduleCron(); });
+  $('cron-preset').addEventListener('change', function () {
+    const p = CRON_PRESETS[Number($('cron-preset').value)];
+    if (!p || !p[0]) return;
+    $('cron-in').value = p[0];
+    runCron();
+    scheduleSave();
+  });
+  $('cron-copy').addEventListener('click', function () { copyText($('cron-in').value.trim() + '  # ' + (state.cronDesc || '')); });
+  $('cron-next-copy').addEventListener('click', function () {
+    copyText((state.cronTimes || []).map(function (t) { return CORE.fmtLocal(t) + ' ' + CORE.weekday(t, state.zh) + ' ' + CORE.fmtOffset(t); }).join('\n'));
+  });
+
+  // Color
+  $('color-in').addEventListener('input', scheduleColor);
+  $('color-bg').addEventListener('input', scheduleColor);
+  $('color-pick').addEventListener('input', function () { $('color-in').value = $('color-pick').value; runColor(); scheduleSave(); });
+  $('color-bg-pick').addEventListener('input', function () { $('color-bg').value = $('color-bg-pick').value; runColor(); scheduleSave(); });
+  $('ct-swap').addEventListener('click', function () {
+    const a = $('color-in').value;
+    $('color-in').value = $('color-bg').value;
+    $('color-bg').value = a;
+    runColor();
+    scheduleSave();
+  });
+  $('ct-fix-use').addEventListener('click', function () {
+    if (!state.colorFix) return;
+    $('color-in').value = state.colorFix;
+    runColor();
+    scheduleSave();
+  });
+
+  // tab strip edges
+  $('tabs').addEventListener('scroll', updateTabFade, { passive: true });
+  window.addEventListener('resize', updateTabFade);
+
   // keep the last edits when the page goes away
   window.addEventListener('pagehide', saveNow);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') saveNow(); });
@@ -2575,7 +4846,18 @@ function boot() {
   genUuids();
   runHash();
   tickNow();
-  setInterval(function () { if (state.tab === 'ts' && document.visibilityState !== 'hidden') tickNow(); }, 1000);
+  runTextDiff();
+  runCron();
+  runColor();
+  updateTabFade();
+  setInterval(function () {
+    if (document.visibilityState === 'hidden') return;
+    if (state.tab === 'ts') tickNow();
+    if (state.tab === 'cron' && state.cronTimes && state.cronTimes.length) {
+      // keep "in 3 minutes" honest, and roll the list on when the first run has passed
+      if (state.cronTimes[0] <= Date.now()) runCron(); else if ((++state.cronTick % 15) === 0) renderCronNext();
+    }
+  }, 1000);
   try {
     if (space.ui.onLocale) {
       space.ui.onLocale(function (loc) {
